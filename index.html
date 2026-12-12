@@ -51,8 +51,19 @@
     }
 
     h1, h2, h3, .font-kawaii {
-      font-family: 'Fredoka', sans-serif;
+      font-family: 'Fredoka', 'Arial Rounded MT Bold', 'Quicksand', sans-serif;
     }
+
+    /* Respaldo offline para clases esenciales en caso de abrir sin red */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .fixed { position: fixed; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { inset: 0; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
 
     /* Toldo superior rayado estilo boutique pastel */
     .bakery-awning {
@@ -1083,7 +1094,9 @@
     };
 
     const THANK_YOU_MESSAGES = [
-      "Se que esta canción te gusta mucho y por eso la puse solo para tí, no debí reaccionar así ayer, solo quiero que sepas con esta pequeña carta que todo es por y unicamente para tí, t amu mucho mi Camilita."
+      "Qué bonito todo lo que creamos aquí... Nunca, nunca voy a olvidar el cariño que pusiste en este pastel tan especial. Gracias por hacer este momento mágico bajo la luna.",
+      "Bajo la luz de la luna este pastel brilla como nunca. Gracias por dedicarle tanta dulzura y detalle a mi pedido especial, mi bby romeo favorita/o.",
+      "Cada piso, cada fruta y cada detalle quedaron de ensueño. Prometo guardar este recuerdo para siempre en mi corazón. ¡Eres la mejor pastelera del mundo!"
     ];
 
     let cakeState = {
@@ -1185,6 +1198,13 @@
 
     function setupPWAMobileApp() {
       try {
+        // Registrar Service Worker para funcionamiento 100% Offline
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').then(() => {
+            console.log('Kitty Bakery lista para jugar offline 🌙✨');
+          }).catch(() => {});
+        }
+
         // Ocultar botón si ya se abrió como app instalada
         if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
           const installBtn = document.getElementById('btn-install-app');
