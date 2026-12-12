@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ff758f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kitty Bakery">
+  <link id="dynamic-manifest" rel="manifest" href="">
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
+  <link id="favicon-link" rel="icon" type="image/png" href="">
+  <title>Pastelería Kawaii de Hello Kitty</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito para estética redondeada y kawaii -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --pink-bg: #fff0f6;
+      --pink-card: #ffffff;
+      --pink-accent: #ff477e;
+      --pink-soft: #ffb3c6;
+      --red-bow: #ff1e56;
+      --cream: #fff9f2;
+      --choco: #6b3e26;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--pink-bg);
+      background-image: 
+        radial-gradient(#ffccd5 2.2px, transparent 2.2px),
+        radial-gradient(#ffe5ec 2.2px, #fff0f6 2.2px);
+      background-size: 38px 38px;
+      background-position: 0 0, 19px 19px;
+      color: #592e3b;
+      overflow: hidden;
+      user-select: none;
+      overscroll-behavior-y: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    h1, h2, h3, .font-kawaii {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Toldo superior rayado estilo boutique pastel */
+    .bakery-awning {
+      background: repeating-linear-gradient(
+        90deg,
+        #ff758f 0px,
+        #ff758f 22px,
+        #ffffff 22px,
+        #ffffff 44px
+      );
+      position: relative;
+    }
+    .bakery-awning::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -8px;
+      height: 10px;
+      background-image: radial-gradient(circle at 11px 0, #ff8fab 10px, transparent 11px);
+      background-size: 22px 10px;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    /* Botones estilo burbuja 3D app móvil */
+    .btn-kawaii {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+      box-shadow: 0 4px 0 rgba(201, 24, 74, 0.35), 0 8px 16px rgba(255, 71, 126, 0.22);
+    }
+    .btn-kawaii:active:not(:disabled) {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 1px 0 rgba(201, 24, 74, 0.35);
+    }
+    .btn-kawaii:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Tarjetas de ingredientes estilo app */
+    .ingredient-card {
+      box-shadow: 0 3px 0 #ffc2d1, 0 5px 10px rgba(255, 117, 143, 0.12);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease;
+    }
+    .ingredient-card:active {
+      transform: scale(0.92);
+    }
+
+    /* Animaciones suaves */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes letterReveal {
+      0% { transform: translateY(40px) scale(0.85) rotateX(15deg); opacity: 0; }
+      100% { transform: translateY(0) scale(1) rotateX(0deg); opacity: 1; }
+    }
+    .animate-letter {
+      animation: letterReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 71, 126, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 71, 126, 0); }
+    }
+    .pulse-cta {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); opacity: 0.95; }
+      50% { transform: scale(1.14) rotate(3deg); opacity: 1; }
+    }
+    .candle-flame {
+      transform-origin: center bottom;
+      animation: flicker 0.55s infinite alternate;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-8vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -5vh;
+      pointer-events: none;
+      z-index: 80;
+      animation: confettiFall linear forwards;
+    }
+
+    .draggable-item {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .draggable-item:active {
+      cursor: grabbing;
+    }
+
+    /* Las tarjetas de la bandeja permiten scroll horizontal táctil libre */
+    .tray-ingredient {
+      touch-action: pan-x;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tray-scroll-strip {
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .tray-scroll-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    @keyframes targetRing {
+      0%, 100% { box-shadow: 0 0 0 2px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.65); }
+      50% { box-shadow: 0 0 0 4px #ff1e56, 0 0 16px rgba(255, 30, 86, 0.75); }
+    }
+    .order-target-highlight {
+      border-color: #f59e0b !important;
+      background-color: #fffbeb !important;
+      animation: targetRing 1.4s infinite;
+    }
+
+    .cake-drop-active {
+      border-color: #ff1e56 !important;
+      border-style: solid !important;
+      box-shadow: 0 0 0 5px rgba(255, 71, 126, 0.25), inset 0 0 32px rgba(255, 179, 198, 0.7) !important;
+    }
+
+    @keyframes tierBounce {
+      0% { transform: scaleY(0.72) scaleX(1.14); }
+      55% { transform: scaleY(1.07) scaleX(0.95); }
+      100% { transform: scaleY(1) scaleX(1); }
+    }
+    .animate-tier-bounce {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: tierBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Papel de carta rayado suave */
+    .letter-paper {
+      background-color: #fffdf9;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        #ffe5ec 28px
+      );
+    }
+
+    /* Papel de carta temático Nocturno Bajo la Luna ("bby romeo") */
+    .letter-paper-moon {
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+      background-image:
+        repeating-linear-gradient(
+          transparent,
+          transparent 27px,
+          rgba(165, 180, 252, 0.14) 28px
+        ),
+        linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+    }
+
+    @keyframes vinylSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .animate-vinyl {
+      animation: vinylSpin 4s linear infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden">
+
+  <!-- Elemento de Audio Real con el archivo MP3 proporcionado -->
+  <audio id="special-letter-audio" src="bby romeo de rusowsky y ralphie choo (letra) - bubbling.mp3" preload="auto" playsinline loop></audio>
+
+  <!-- Contenedor de Confeti -->
+  <div id="confetti-container"></div>
+
+  <!-- Fantasma flotante que sigue el dedo/cursor al arrastrar -->
+  <div id="drag-ghost" class="hidden flex flex-col items-center justify-center">
+    <div id="drag-ghost-icon" class="text-5xl select-none"></div>
+    <span id="drag-ghost-label" class="mt-1 bg-pink-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-md whitespace-nowrap"></span>
+  </div>
+
+  <!-- BARRA SUPERIOR ESTILO APP CON TOLDO PASTEL -->
+  <header class="w-full shrink-0 z-30">
+    <!-- Toldo decorativo superior -->
+    <div class="bakery-awning h-3 w-full"></div>
+
+    <div class="bg-white/95 backdrop-blur-md border-b-2 border-pink-200 pt-2 pb-1.5 px-2.5 shadow-xs">
+      <div class="max-w-lg mx-auto flex items-center justify-between gap-1.5">
+        <!-- Logo App -->
+        <div class="flex items-center gap-1.5">
+          <div class="w-8 h-8 bg-gradient-to-br from-pink-100 to-rose-200 rounded-xl border-2 border-pink-300 flex items-center justify-center shrink-0 shadow-2xs">
+            <svg viewBox="0 0 64 44" class="w-6 h-4">
+              <path d="M26 22 C16 6, 4 8, 6 22 C4 36, 16 38, 26 22 Z" fill="#ff1e56" stroke="#800f2f" stroke-width="3"/>
+              <path d="M38 22 C48 6, 60 8, 58 22 C60 36, 48 38, 38 22 Z" fill="#ff1e56" stroke="#800f2f" stroke-width="3"/>
+              <ellipse cx="32" cy="22" rx="7" ry="8" fill="#ff4d6d" stroke="#800f2f" stroke-width="3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold text-pink-600 leading-none">Kitty Bakery</h1>
+            <span class="text-[9px] font-bold text-pink-400 tracking-wider uppercase">Edición Kawaii</span>
+          </div>
+        </div>
+
+        <!-- Selector de Modo: Libre vs Pedido Especial -->
+        <div class="flex items-center bg-pink-100/90 p-0.5 rounded-2xl border border-pink-200 shadow-inner">
+          <button id="btn-mode-free" onclick="setGameMode('free')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all bg-pink-500 text-white shadow-xs">
+            🎨 Libre
+          </button>
+          <button id="btn-mode-order" onclick="setGameMode('order')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all text-pink-700 hover:bg-pink-200/60 flex items-center gap-1">
+            <span>💌 Pedido Especial</span>
+          </button>
+        </div>
+
+        <!-- Botones Rápidos -->
+        <div class="flex items-center gap-1">
+          <button id="btn-install-app" onclick="triggerAppInstall()" title="Instalar como App" class="px-2 h-8 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 active:scale-90 text-white text-[11px] font-black flex items-center justify-center gap-0.5 shadow-xs">
+            <span>📲</span><span class="hidden sm:inline">App</span>
+          </button>
+          <button id="btn-undo" onclick="undoLastAction()" title="Deshacer" class="w-8 h-8 rounded-xl bg-amber-100 active:scale-90 border border-amber-300 text-amber-800 text-xs font-bold flex items-center justify-center disabled:opacity-40">
+            ↩️
+          </button>
+          <button onclick="resetCake(true)" title="Nuevo Pastel" class="w-8 h-8 rounded-xl bg-rose-100 active:scale-90 border border-rose-300 text-rose-700 text-xs font-bold flex items-center justify-center">
+            🗑️
+          </button>
+          <button id="btn-sound" onclick="toggleSound()" title="Sonido" class="w-8 h-8 rounded-xl bg-pink-100 active:scale-90 border border-pink-300 text-pink-700 text-xs flex items-center justify-center">
+            <span id="sound-icon">🔊</span>
+          </button>
+          <label for="custom-mp3-input" title="Elegir MP3 de tu celular" class="w-8 h-8 rounded-xl bg-indigo-100 active:scale-90 border border-indigo-300 text-indigo-700 text-xs font-bold flex items-center justify-center cursor-pointer">
+            🎵
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL APP MÓVIL -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-2.5 pt-2 pb-1.5 flex flex-col justify-between gap-1.5 min-h-0">
+    
+    <!-- FRANJA SUPERIOR: Chef Hello Kitty + Tarjeta de Pedido Especial con Progreso -->
+    <section class="shrink-0 flex flex-col gap-1.5">
+      <div class="bg-white/95 rounded-2xl border-2 border-pink-200 px-2.5 py-1.5 shadow-xs flex items-center gap-2.5">
+        <!-- Hello Kitty Chef Animada -->
+        <div id="kitty-avatar" class="w-13 h-13 sm:w-15 sm:h-15 shrink-0 animate-float cursor-pointer" onclick="pokeKitty()">
+          <svg id="kitty-svg" viewBox="0 0 220 210" class="w-14 h-14 drop-shadow-xs">
+            <path d="M68 62 C52 60, 48 36, 68 30 C74 14, 102 10, 110 22 C118 10, 146 14, 152 30 C172 36, 168 60, 152 62 Z" fill="#ffffff" stroke="#592e3b" stroke-width="4.5" stroke-linejoin="round"/>
+            <rect x="72" y="54" width="76" height="14" rx="5" fill="#fff0f5" stroke="#592e3b" stroke-width="3.5"/>
+            <path d="M88 54 V68 M110 54 V68 M132 54 V68" stroke="#ffb3c6" stroke-width="2.5"/>
+            <path d="M52 84 L44 48 L80 66 Z" fill="#ffffff" stroke="#592e3b" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M168 84 L176 48 L140 66 Z" fill="#ffffff" stroke="#592e3b" stroke-width="4.5" stroke-linejoin="round"/>
+            <ellipse cx="110" cy="112" rx="68" ry="52" fill="#ffffff" stroke="#592e3b" stroke-width="4.5"/>
+            <path d="M46 104 L22 99 M44 116 L18 117 M48 128 L24 134" stroke="#592e3b" stroke-width="4" stroke-linecap="round"/>
+            <path d="M174 104 L198 99 M176 116 L202 117 M172 128 L196 134" stroke="#592e3b" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="68" cy="124" rx="11" ry="6.5" fill="#ffb3c6" opacity="0.85"/>
+            <ellipse cx="152" cy="124" rx="11" ry="6.5" fill="#ffb3c6" opacity="0.85"/>
+            <g id="kitty-eyes-normal">
+              <ellipse cx="78" cy="113" rx="6" ry="8.5" fill="#3d1e26"/>
+              <circle id="kitty-pupil-l" cx="76" cy="110" r="2.2" fill="#ffffff"/>
+              <ellipse cx="142" cy="113" rx="6" ry="8.5" fill="#3d1e26"/>
+              <circle id="kitty-pupil-r" cx="140" cy="110" r="2.2" fill="#ffffff"/>
+            </g>
+            <g id="kitty-eyes-happy" class="hidden">
+              <path d="M70 115 Q78 103 86 115" fill="none" stroke="#3d1e26" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M134 115 Q142 103 150 115" fill="none" stroke="#3d1e26" stroke-width="4.5" stroke-linecap="round"/>
+            </g>
+            <ellipse cx="110" cy="123" rx="7.5" ry="5.5" fill="#ffbe0b" stroke="#592e3b" stroke-width="3.5"/>
+            <g transform="translate(148, 66) rotate(18)">
+              <path d="M-6 0 C-22 -18, -36 -10, -32 4 C-36 18, -22 24, -6 6 Z" fill="#ff1e56" stroke="#592e3b" stroke-width="4"/>
+              <path d="M6 0 C22 -18, 36 -10, 32 4 C36 18, 22 24, 6 6 Z" fill="#ff1e56" stroke="#592e3b" stroke-width="4"/>
+              <ellipse cx="0" cy="3" rx="8" ry="9" fill="#ff4d6d" stroke="#592e3b" stroke-width="4"/>
+            </g>
+            <path d="M74 162 L64 202 L156 202 L146 162 Z" fill="#ff758f" stroke="#592e3b" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M84 163 L80 202 L140 202 L136 163 Z" fill="#ffffff" stroke="#592e3b" stroke-width="3.5"/>
+            <path d="M110 189 C110 189, 98 180, 103 174 C106 171, 110 175, 110 175 C110 175, 114 171, 117 174 C122 180, 110 189, 110 189 Z" fill="#ff1e56"/>
+          </svg>
+        </div>
+
+        <!-- Globo de diálogo -->
+        <div class="flex-1 bg-gradient-to-r from-pink-50 to-rose-50/70 border border-pink-200 rounded-xl px-3 py-1.5 relative">
+          <p id="kitty-speech" class="text-xs font-extrabold text-pink-800 leading-snug">
+            "¡Hola! Toca o arrastra un bizcocho de abajo para empezar tu pastel 🎂✨"
+          </p>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Pedido Especial con Checklist en Tiempo Real -->
+      <div id="order-card" class="hidden bg-gradient-to-r from-amber-50 to-yellow-50/90 rounded-2xl border-2 border-amber-300 px-2.5 py-1.5 shadow-xs animate-pop">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-1.5">
+            <span class="bg-amber-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full">💌 PEDIDO ESPECIAL</span>
+            <span id="order-progress-badge" class="text-[11px] font-extrabold text-amber-800">0/5 listo</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-reopen-letter" onclick="openThankYouLetter()" class="hidden text-[11px] font-extrabold text-pink-600 bg-pink-100 px-2 py-0.5 rounded-full border border-pink-300">
+              💌 Ver Carta
+            </button>
+            <button onclick="generateNewOrder()" class="text-[11px] font-extrabold text-amber-700 hover:text-amber-950 underline">
+              Otro 🔄
+            </button>
+          </div>
+        </div>
+        <ul id="order-requirements" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-extrabold pb-0.5">
+          <!-- Checklist dinámico -->
+        </ul>
+      </div>
+    </section>
+
+    <!-- ZONA CENTRAL: Escenario Iluminado del Pastel -->
+    <section class="flex-1 min-h-0 flex flex-col items-center justify-center relative">
+      <div id="cake-stage-wrapper" class="w-full h-full bg-gradient-to-b from-white via-pink-50/50 to-amber-50/80 rounded-3xl border-2 border-pink-300 flex items-center justify-center relative overflow-hidden shadow-md">
+        
+        <!-- Luz suave de vitrina detrás del pastel -->
+        <div class="absolute w-64 h-64 bg-pink-200/35 rounded-full blur-2xl pointer-events-none"></div>
+
+        <!-- Badges superiores del escenario -->
+        <div class="absolute top-2 left-2.5 right-2.5 flex items-center justify-between pointer-events-none z-10">
+          <span id="stage-badge" class="bg-white/95 text-pink-600 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-pink-200 shadow-2xs">
+            Paso 1/5 • Pisos
+          </span>
+          <span id="topping-counter" class="bg-white/95 text-pink-500 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-pink-200 shadow-2xs">
+            ✨ 0 adornos
+          </span>
+        </div>
+
+        <!-- SVG Principal del Pastel -->
+        <svg id="cake-svg" viewBox="0 0 400 400" class="w-full h-full max-h-full select-none relative z-0">
+          <defs>
+            <radialGradient id="plateShadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#d88c9a" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#d88c9a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="standGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffe5ec"/>
+              <stop offset="50%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#ffc2d1"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Base / Pedestal de Pastelería -->
+          <g id="cake-stand">
+            <ellipse cx="200" cy="368" rx="152" ry="18" fill="url(#plateShadow)"/>
+            <path d="M168 335 L155 362 L245 362 L232 335 Z" fill="url(#standGrad)" stroke="#e5989b" stroke-width="3"/>
+            <ellipse cx="200" cy="362" rx="48" ry="8" fill="#ffc2d1" stroke="#e5989b" stroke-width="2.5"/>
+            <ellipse cx="200" cy="332" rx="158" ry="22" fill="#ffc2d1" stroke="#e5989b" stroke-width="3"/>
+            <ellipse cx="200" cy="327" rx="154" ry="19" fill="#ffffff" stroke="#ffb3c6" stroke-width="2"/>
+            <path d="M55 332 Q70 344 85 335 Q100 347 115 338 Q130 349 145 340 Q160 351 175 341 Q190 352 200 342 Q210 352 225 341 Q240 351 255 340 Q270 349 285 338 Q300 347 315 335 Q330 344 345 332" fill="none" stroke="#ff8fab" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+
+          <!-- Capa 1: Pisos del Bizcocho -->
+          <g id="layer-sponges"></g>
+
+          <!-- Capa 2: Glaseado y Crema Chantilly -->
+          <g id="layer-frosting"></g>
+
+          <!-- Capa 3: Toppings y Frutas -->
+          <g id="layer-toppings"></g>
+
+          <!-- Capa 3.5: Nombre / Dedicatoria en el pastel -->
+          <g id="layer-cake-text"></g>
+
+          <!-- Capa 4: Adornos Especiales de Hello Kitty y Velitas -->
+          <g id="layer-specials"></g>
+
+          <!-- Capa 5: Partículas brillantes -->
+          <g id="layer-particles" class="pointer-events-none"></g>
+        </svg>
+
+        <!-- Sugerencia inferior dentro del escenario -->
+        <div class="absolute bottom-2 left-2.5 right-2.5 flex justify-center pointer-events-none">
+          <span id="placement-hint" class="bg-white/95 backdrop-blur-xs text-[10px] font-extrabold text-pink-700 px-3 py-0.5 rounded-full border border-pink-200 shadow-2xs text-center">
+            👆 Toca o arrastra un bizcocho para apilar pisos (máx. 3)
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSOLA INFERIOR MÓVIL: Barra Consecutiva + Carrusel Deslizable Horizontal -->
+    <section class="shrink-0 bg-white/95 backdrop-blur-md rounded-2xl border-2 border-pink-200 p-2 shadow-sm flex flex-col gap-1.5">
+      
+      <!-- 1. Pestañas Consecutivas de Pasos (1 -> 5) -->
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar bg-pink-50 p-1 rounded-xl border border-pink-100">
+        <button id="tab-step-1" onclick="setStep(1)" class="step-tab shrink-0 flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all bg-pink-500 text-white shadow-xs">
+          <span>🍰</span><span>1.Pisos</span>
+        </button>
+        <button id="tab-step-2" onclick="setStep(2)" class="step-tab shrink-0 flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all text-pink-700">
+          <span>🍯</span><span>2.Glaseado</span>
+        </button>
+        <button id="tab-step-3" onclick="setStep(3)" class="step-tab shrink-0 flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all text-pink-700">
+          <span>🍦</span><span>3.Crema</span>
+        </button>
+        <button id="tab-step-4" onclick="setStep(4)" class="step-tab shrink-0 flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all text-pink-700">
+          <span>🍓</span><span>4.Frutas</span>
+        </button>
+        <button id="tab-step-5" onclick="setStep(5)" class="step-tab shrink-0 flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all text-pink-700">
+          <span>🎀</span><span>5.Kitty</span>
+        </button>
+      </div>
+
+      <!-- 2. Carrusel Horizontal de Ingredientes (Deslizable con el dedo + Botones laterales) -->
+      <div class="relative flex items-center gap-1">
+        <button type="button" onclick="scrollActiveTray(-160)" aria-label="Deslizar izquierda" class="shrink-0 w-7 h-15 rounded-xl bg-pink-100 active:scale-90 border border-pink-200 text-pink-600 font-black text-base flex items-center justify-center">
+          ‹
+        </button>
+
+        <div class="flex-1 min-w-0">
+          <div id="panel-step-1" class="step-panel">
+            <div id="flavor-options" class="tray-scroll-strip flex items-center gap-2 py-1 px-0.5 scroll-smooth"></div>
+          </div>
+          <div id="panel-step-2" class="step-panel hidden">
+            <div id="frosting-options" class="tray-scroll-strip flex items-center gap-2 py-1 px-0.5 scroll-smooth"></div>
+          </div>
+          <div id="panel-step-3" class="step-panel hidden">
+            <div id="cream-options" class="tray-scroll-strip flex items-center gap-2 py-1 px-0.5 scroll-smooth"></div>
+          </div>
+          <div id="panel-step-4" class="step-panel hidden">
+            <div id="topping-options" class="tray-scroll-strip flex items-center gap-2 py-1 px-0.5 scroll-smooth"></div>
+          </div>
+          <div id="panel-step-5" class="step-panel hidden">
+            <div id="kitty-special-options" class="tray-scroll-strip flex items-center gap-2 py-1 px-0.5 scroll-smooth"></div>
+          </div>
+        </div>
+
+        <button type="button" onclick="scrollActiveTray(160)" aria-label="Deslizar derecha" class="shrink-0 w-7 h-15 rounded-xl bg-pink-100 active:scale-90 border border-pink-200 text-pink-600 font-black text-base flex items-center justify-center">
+          ›
+        </button>
+      </div>
+
+      <!-- 3. Barra Inferior de Acción Rápida + Navegación Consecutiva -->
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-pink-100">
+        <div id="step-aux-actions" class="flex items-center gap-1.5"></div>
+
+        <div class="flex items-center gap-1.5 ml-auto">
+          <button id="btn-prev-step" onclick="changeStep(-1)" disabled class="px-3 py-1.5 rounded-xl bg-pink-100 text-pink-700 font-extrabold text-xs disabled:opacity-40 active:scale-95 transition">
+            ← Atrás
+          </button>
+          <button id="btn-next-step" onclick="changeStep(1)" class="btn-kawaii px-4 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold text-xs">
+            Siguiente →
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: CARTA DE AGRADECIMIENTO AUTOMÁTICA CON TEMÁTICA NOCTURNA Y REPRODUCTOR DE TU MP3 -->
+  <div id="thank-you-letter-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-md flex items-center justify-center p-3.5 overflow-y-auto">
+    <div class="max-w-md w-full my-auto animate-letter">
+      
+      <!-- Sobre Superior Azul Medianoche con Luna y Estrellas -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-900 to-slate-900 rounded-t-3xl pt-3.5 pb-6 px-4 text-center relative border-x-4 border-t-4 border-indigo-300/70 shadow-2xl">
+        <div class="inline-flex items-center gap-1.5 bg-indigo-950/80 text-indigo-200 border border-indigo-300/40 text-[10px] font-black px-3 py-0.5 rounded-full shadow-xs mb-1">
+          <span>🌙 PEDIDO ESPECIAL COMPLETADO ✨</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white drop-shadow-sm">¡Una Carta Bajo La Luna!</h2>
+        
+        <!-- Reproductor Real del MP3: bby romeo - rusowsky & ralphie choo -->
+        <div class="mt-2 bg-indigo-950/85 border border-indigo-300/40 rounded-2xl p-2 text-indigo-100 shadow-inner">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="music-vinyl-icon" class="text-base inline-block animate-vinyl shrink-0">💿</span>
+              <div class="text-left min-w-0">
+                <p id="audio-track-title" class="text-[11px] font-extrabold text-white truncate">bby romeo - rusowsky y ralphie choo</p>
+                <p id="audio-status-label" class="text-[9px] text-indigo-300 font-bold">Reproduciendo canción...</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="btn-toggle-letter-music" onclick="toggleLetterAudio()" class="bg-indigo-500 hover:bg-indigo-400 text-white text-[10px] font-black px-2.5 py-1 rounded-full transition">
+                ⏸ Pausar
+              </button>
+              <label for="custom-mp3-input" title="Cargar MP3 desde tu dispositivo" class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-indigo-300/40 text-indigo-200 text-[10px] font-extrabold px-2 py-1 rounded-full transition">
+                📂 MP3
+              </label>
+              <input type="file" id="custom-mp3-input" accept="audio/*" class="hidden" onchange="loadLocalMp3File(event)">
+            </div>
+          </div>
+          <!-- Barra de progreso interactiva de la canción -->
+          <div class="mt-1.5 flex items-center gap-2">
+            <span id="audio-current-time" class="text-[9px] font-bold text-indigo-300 w-7 text-right">0:00</span>
+            <input type="range" id="audio-seek-bar" min="0" max="100" value="0" oninput="seekLetterAudio(this.value)" class="flex-1 h-1.5 bg-indigo-800 rounded-lg appearance-none cursor-pointer accent-indigo-400">
+            <span id="audio-duration-time" class="text-[9px] font-bold text-indigo-300 w-7 text-left">0:00</span>
+          </div>
+        </div>
+        
+        <!-- Sello de Lacre Índigo con Luna y Moño de Hello Kitty -->
+        <div class="w-15 h-15 bg-gradient-to-br from-indigo-600 to-slate-900 rounded-full border-4 border-amber-200/90 shadow-lg flex items-center justify-center mx-auto -mb-11 mt-2 relative z-10">
+          <svg viewBox="0 0 64 44" class="w-8 h-6">
+            <path d="M26 22 C16 6, 4 8, 6 22 C4 36, 16 38, 26 22 Z" fill="#e0e7ff" stroke="#1e1b4b" stroke-width="2.5"/>
+            <path d="M38 22 C48 6, 60 8, 58 22 C60 36, 48 38, 38 22 Z" fill="#e0e7ff" stroke="#1e1b4b" stroke-width="2.5"/>
+            <ellipse cx="32" cy="22" rx="7" ry="8" fill="#fde68a" stroke="#1e1b4b" stroke-width="2.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Cuerpo de la Carta Temática Nocturna ("bby romeo") -->
+      <div class="letter-paper-moon rounded-b-3xl border-x-4 border-b-4 border-indigo-300/70 pt-10 pb-5 px-5 shadow-2xl relative text-indigo-50">
+        <div class="flex items-center justify-between border-b border-indigo-300/30 pb-2 mb-2.5">
+          <span class="text-xs font-extrabold text-amber-200">Para: Mi bby romeo favorita/o 🌙</span>
+          <span class="text-xs font-bold text-indigo-200">✨🌙💫🌙✨</span>
+        </div>
+
+        <p id="letter-body-text" class="text-sm sm:text-[15px] font-bold text-indigo-100 leading-relaxed mb-3">
+          "Qué bonito todo lo que creamos aquí... Nunca, nunca voy a olvidar el cariño que pusiste en este pastel tan especial. Gracias por hacer este momento mágico bajo la luna."
+        </p>
+
+        <!-- Vista previa del pastel entregado dentro de la carta -->
+        <div class="bg-slate-900/75 rounded-2xl border border-indigo-300/40 p-2 flex items-center gap-3 mb-3.5 shadow-sm">
+          <div id="letter-cake-preview" class="w-24 h-24 shrink-0 flex items-center justify-center bg-white/95 rounded-xl p-1"></div>
+          <div class="flex-1 min-w-0">
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300 block">🌙 Entrega Especial</span>
+            <p id="letter-order-summary" class="text-xs font-extrabold text-indigo-100 leading-snug"></p>
+            <div class="mt-1.5 flex items-center gap-1">
+              <span class="text-xs font-kawaii font-bold text-amber-200">Con amor, Hello Kitty 🌙✨</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de Acción de la Carta Nocturna -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openPhotoCardFromLetter()" class="btn-kawaii bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-extrabold py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-1">
+            ✍️ Poner Nombre y Foto
+          </button>
+          <button onclick="acceptNewOrderFromLetter()" class="btn-kawaii bg-indigo-950/90 hover:bg-indigo-900 text-indigo-100 border border-indigo-300/50 font-extrabold py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-1">
+            🌙 Nuevo Pedido
+          </button>
+        </div>
+        <button onclick="closeThankYouLetter()" class="w-full mt-2 py-1.5 text-xs font-extrabold text-indigo-300 hover:text-white">
+          Cerrar carta y seguir decorando
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 2: CELEBRACIÓN, PERSONALIZACIÓN DE NOMBRE Y TARJETA FOTOGRÁFICA -->
+  <div id="celebration-modal" class="hidden fixed inset-0 z-50 bg-pink-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl border-4 border-pink-300 max-w-md w-full p-4 sm:p-5 shadow-2xl relative animate-pop my-auto">
+      
+      <button onclick="closeCelebrationModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-600 font-extrabold flex items-center justify-center">
+        ✕
+      </button>
+
+      <div class="text-center mb-2.5">
+        <div class="inline-block bg-pink-100 text-pink-600 text-[11px] font-extrabold px-3 py-0.5 rounded-full mb-1">
+          ✨ ¡OBRA MAESTRA KAWAII! ✨
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-pink-600">¡Tu Pastel Está Listo!</h2>
+        
+        <div id="order-result-box" class="hidden mt-1.5 bg-amber-50 border-2 border-amber-300 rounded-2xl p-2">
+          <div id="order-stars" class="text-xl tracking-widest">⭐⭐⭐⭐⭐</div>
+          <p id="order-feedback" class="text-[11px] font-bold text-amber-800"></p>
+        </div>
+      </div>
+
+      <!-- Tarjeta Fotográfica Polaroid Kawaii -->
+      <div class="bg-gradient-to-b from-pink-50 to-white p-3 rounded-2xl border-4 border-pink-200 shadow-inner flex flex-col items-center">
+        <div id="final-cake-preview" class="w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center"></div>
+        <div class="mt-1 px-4 py-1 rounded-full bg-pink-100/90 border-2 border-pink-300 shadow-2xs">
+          <p id="card-dedication-display" class="font-kawaii text-base sm:text-lg font-bold text-pink-600 text-center">
+            Para ti con amor ❤️
+          </p>
+        </div>
+        <span class="text-[9px] text-pink-400 font-bold uppercase tracking-widest mt-1">Kitty Bakery • Hello Kitty</span>
+      </div>
+
+      <!-- Personalización de Nombre / Dedicatoria en tiempo real -->
+      <div class="mt-3 space-y-2 bg-pink-50/70 p-2.5 rounded-2xl border-2 border-pink-200">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="dedication-input" class="text-xs font-extrabold text-pink-700">
+              ✍️ Nombre en el pastel y tarjeta:
+            </label>
+            <button onclick="clearCakeName()" class="text-[11px] font-bold text-pink-500 underline">
+              Borrar
+            </button>
+          </div>
+          <input type="text" id="dedication-input" maxlength="26" value="Para ti con amor ❤️" oninput="updateDedication(this.value)" placeholder="Ej. ¡Feliz Cumple, Sofía! 🎀" class="w-full px-3 py-1.5 rounded-xl border-2 border-pink-300 focus:border-pink-500 focus:outline-none text-sm font-bold text-pink-900 bg-white">
+        </div>
+
+        <!-- Sugerencias Rápidas -->
+        <div class="flex flex-wrap gap-1">
+          <button type="button" onclick="applyQuickName('Para ti ♥')" class="px-2 py-0.5 rounded-lg bg-white border border-pink-300 text-[10px] font-extrabold text-pink-700">
+            Para ti ♥
+          </button>
+          <button type="button" onclick="applyQuickName('¡Feliz Cumple! 🎂')" class="px-2 py-0.5 rounded-lg bg-white border border-pink-300 text-[10px] font-extrabold text-pink-700">
+            ¡Feliz Cumple! 🎂
+          </button>
+          <button type="button" onclick="applyQuickName('Feliz Día 🌸')" class="px-2 py-0.5 rounded-lg bg-white border border-pink-300 text-[10px] font-extrabold text-pink-700">
+            Feliz Día 🌸
+          </button>
+          <button type="button" onclick="applyQuickName('Te Quiero 💖')" class="px-2 py-0.5 rounded-lg bg-white border border-pink-300 text-[10px] font-extrabold text-pink-700">
+            Te Quiero 💖
+          </button>
+        </div>
+
+        <!-- Selector de Color de Letra -->
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="text-[11px] font-extrabold text-pink-700">🎨 Color:</span>
+          <div class="flex items-center gap-1" id="text-color-options">
+            <button type="button" onclick="setCakeTextColor('pink')" id="tcolor-btn-pink" class="tcolor-btn px-2 py-0.5 rounded-lg border-2 border-pink-600 bg-pink-500 text-white text-[10px] font-extrabold">
+              🩷 Rosa
+            </button>
+            <button type="button" onclick="setCakeTextColor('choco')" id="tcolor-btn-choco" class="tcolor-btn px-2 py-0.5 rounded-lg border-2 border-amber-300 bg-amber-800 text-amber-50 text-[10px] font-extrabold">
+              🍫 Choco
+            </button>
+            <button type="button" onclick="setCakeTextColor('gold')" id="tcolor-btn-gold" class="tcolor-btn px-2 py-0.5 rounded-lg border-2 border-amber-400 bg-amber-400 text-amber-950 text-[10px] font-extrabold">
+              ✨ Dorado
+            </button>
+            <button type="button" onclick="setCakeTextColor('rainbow')" id="tcolor-btn-rainbow" class="tcolor-btn px-2 py-0.5 rounded-lg border-2 border-purple-300 bg-gradient-to-r from-pink-400 via-amber-300 to-sky-400 text-pink-950 text-[10px] font-extrabold">
+              🌈 Arcoíris
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de Descarga y Seguir Jugando -->
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button onclick="downloadCakePNG()" class="btn-kawaii bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+          📸 Guardar PNG
+        </button>
+        <button onclick="closeCelebrationModal()" class="btn-kawaii bg-amber-100 text-amber-900 border-2 border-amber-300 font-extrabold py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+          🎨 Seguir Editando
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 3: GUÍA DE INSTALACIÓN DE APP MÓVIL -->
+  <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-pink-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-pink-300 max-w-sm w-full p-5 shadow-2xl relative animate-pop text-center">
+      <button onclick="closeInstallModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-pink-100 text-pink-600 font-extrabold flex items-center justify-center">✕</button>
+      <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-pink-100 to-rose-200 border-2 border-pink-300 flex items-center justify-center shadow-sm">
+        <span class="text-3xl">🎀</span>
+      </div>
+      <h3 class="text-xl font-extrabold text-pink-600">Instalar Kitty Bakery</h3>
+      <p class="text-xs font-bold text-pink-800/80 mt-1 mb-3">
+        Agrégala a la pantalla de inicio de tu celular para jugar a pantalla completa como una app nativa:
+      </p>
+      <div id="install-instructions-box" class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 text-left text-xs font-bold text-pink-950 space-y-2">
+        <p><strong>📱 En Android (Chrome):</strong> Toca los <strong>3 puntitos (⋮)</strong> arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla principal"</strong>.</p>
+        <p><strong>🍎 En iPhone / iPad (Safari):</strong> Toca el botón <strong>Compartir (⬆️)</strong> abajo y elige <strong>"Agregar a inicio"</strong>.</p>
+      </div>
+      <button onclick="closeInstallModal()" class="btn-kawaii w-full mt-4 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold py-2.5 rounded-2xl text-xs">
+        ¡Entendido! 🎂✨
+      </button>
+    </div>
+  </div>
+
+  <!-- CANVAS OCULTO PARA EXPORTAR PNG -->
+  <canvas id="export-canvas" width="800" height="920" class="hidden"></canvas>
+
+  <!-- SCRIPT PRINCIPAL DEL JUEGO -->
+  <script>
+    /*************************************************************************
+     * 1. AUDIO SINTETIZADO KAWAII + VIBRACIÓN HÁPTICA MÓVIL
+     *************************************************************************/
+    let audioCtx = null;
+    let soundEnabled = true;
+    let letterAudioUnlocked = false;
+    let isLetterModalOpen = false;
+
+    function triggerHaptic(ms = 12) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (e) {}
+      }
+    }
+
+    function unlockLetterAudioOnGesture() {
+      if (letterAudioUnlocked || isLetterModalOpen) return;
+      const audioEl = document.getElementById('special-letter-audio');
+      if (!audioEl) return;
+      setupLetterAudioEvents();
+      const prevVol = audioEl.volume;
+      audioEl.volume = 0;
+      const p = audioEl.play();
+      if (p !== undefined) {
+        p.then(() => {
+          if (!isLetterModalOpen) {
+            audioEl.pause();
+            audioEl.currentTime = 0;
+          }
+          audioEl.volume = prevVol || 1;
+          letterAudioUnlocked = true;
+        }).catch(() => {
+          audioEl.volume = prevVol || 1;
+        });
+      }
+    }
+
+    // Desbloquea el audio automáticamente en el primer toque o clic del usuario en la página
+    ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+      document.addEventListener(evt, unlockLetterAudioOnGesture, { passive: true });
+    });
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      unlockLetterAudioOnGesture();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) {
+        initAudio();
+        playPopSound();
+      } else {
+        stopLetterAudio();
+      }
+    }
+
+    function playPopSound(pitchOffset = 0) {
+      triggerHaptic(10);
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520 + pitchOffset, now);
+      osc.frequency.exponentialRampToValueAtTime(880 + pitchOffset, now + 0.09);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    function playSparkleSound() {
+      triggerHaptic(15);
+      if (!soundEnabled) return;
+      initAudio();
+      const notes = [659.25, 880, 1174.66, 1567.98];
+      notes.forEach((freq, idx) => {
+        const now = audioCtx.currentTime + idx * 0.045;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      });
+    }
+
+    function playBlowSound() {
+      triggerHaptic(25);
+      if (!soundEnabled) return;
+      initAudio();
+      const bufferSize = audioCtx.sampleRate * 0.35;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.12));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(600, audioCtx.currentTime);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function playCelebrationMelody() {
+      triggerHaptic([20, 40, 20, 40, 60]);
+      if (!soundEnabled) return;
+      initAudio();
+      const melody = [
+        { f: 523.25, d: 0.13, t: 0.0 },
+        { f: 659.25, d: 0.13, t: 0.14 },
+        { f: 783.99, d: 0.13, t: 0.28 },
+        { f: 1046.5, d: 0.28, t: 0.42 },
+        { f: 880.00, d: 0.14, t: 0.72 },
+        { f: 1046.5, d: 0.40, t: 0.88 }
+      ];
+      melody.forEach(n => {
+        const start = audioCtx.currentTime + n.t;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, start);
+        gain.gain.setValueAtTime(0.14, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + n.d);
+      });
+    }
+
+    /*************************************************************************
+     * 1B. REPRODUCTOR DE TU AUDIO MP3 ("bby romeo de rusowsky y ralphie choo")
+     *************************************************************************/
+    function formatAudioTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function setupLetterAudioEvents() {
+      const audioEl = document.getElementById('special-letter-audio');
+      if (!audioEl || audioEl.dataset.bound) return;
+      audioEl.dataset.bound = 'true';
+
+      audioEl.addEventListener('timeupdate', () => {
+        const seekBar = document.getElementById('audio-seek-bar');
+        const curTime = document.getElementById('audio-current-time');
+        const durTime = document.getElementById('audio-duration-time');
+        if (curTime) curTime.textContent = formatAudioTime(audioEl.currentTime);
+        if (durTime && isFinite(audioEl.duration)) {
+          durTime.textContent = formatAudioTime(audioEl.duration);
+        }
+        if (seekBar && audioEl.duration > 0) {
+          seekBar.value = Math.round((audioEl.currentTime / audioEl.duration) * 100);
+        }
+      });
+
+      audioEl.addEventListener('loadedmetadata', () => {
+        const durTime = document.getElementById('audio-duration-time');
+        if (durTime) durTime.textContent = formatAudioTime(audioEl.duration);
+      });
+
+      audioEl.addEventListener('play', () => {
+        const btn = document.getElementById('btn-toggle-letter-music');
+        const vinyl = document.getElementById('music-vinyl-icon');
+        const status = document.getElementById('audio-status-label');
+        if (btn) btn.textContent = '⏸ Pausar';
+        if (vinyl) vinyl.classList.add('animate-vinyl');
+        if (status) status.textContent = 'Reproduciendo canción...';
+      });
+
+      audioEl.addEventListener('pause', () => {
+        const btn = document.getElementById('btn-toggle-letter-music');
+        const vinyl = document.getElementById('music-vinyl-icon');
+        const status = document.getElementById('audio-status-label');
+        if (btn) btn.textContent = '▶️ Sonar';
+        if (vinyl) vinyl.classList.remove('animate-vinyl');
+        if (status) status.textContent = 'En pausa';
+      });
+
+      audioEl.addEventListener('error', () => {
+        const status = document.getElementById('audio-status-label');
+        if (status) status.textContent = 'Toca 📂 MP3 si el navegador bloqueó la ruta local';
+      });
+    }
+
+    function startLetterAudio() {
+      setupLetterAudioEvents();
+      const audioEl = document.getElementById('special-letter-audio');
+      if (!audioEl) return;
+      if (!soundEnabled) {
+        soundEnabled = true;
+        const soundIcon = document.getElementById('sound-icon');
+        if (soundIcon) soundIcon.textContent = '🔊';
+      }
+      audioEl.muted = false;
+      audioEl.volume = 1;
+      audioEl.currentTime = 0;
+      const playPromise = audioEl.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          letterAudioUnlocked = true;
+        }).catch(() => {
+          const status = document.getElementById('audio-status-label');
+          if (status) status.textContent = 'Toca ▶️ Sonar o 📂 MP3 para reproducir';
+        });
+      }
+    }
+
+    function stopLetterAudio() {
+      const audioEl = document.getElementById('special-letter-audio');
+      if (!audioEl) return;
+      audioEl.pause();
+    }
+
+    function toggleLetterAudio() {
+      setupLetterAudioEvents();
+      const audioEl = document.getElementById('special-letter-audio');
+      if (!audioEl) return;
+      if (audioEl.paused) {
+        if (!soundEnabled) {
+          soundEnabled = true;
+          document.getElementById('sound-icon').textContent = '🔊';
+        }
+        audioEl.play().catch(() => {});
+      } else {
+        audioEl.pause();
+      }
+    }
+
+    function seekLetterAudio(percentVal) {
+      const audioEl = document.getElementById('special-letter-audio');
+      if (!audioEl || !isFinite(audioEl.duration)) return;
+      audioEl.currentTime = (percentVal / 100) * audioEl.duration;
+    }
+
+    function loadLocalMp3File(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const audioEl = document.getElementById('special-letter-audio');
+      const titleEl = document.getElementById('audio-track-title');
+      const statusEl = document.getElementById('audio-status-label');
+      const objectUrl = URL.createObjectURL(file);
+      audioEl.src = objectUrl;
+      audioEl.load();
+      letterAudioUnlocked = true;
+      if (titleEl) titleEl.textContent = file.name.replace(/\.[^/.]+$/, '');
+      if (isLetterModalOpen) {
+        audioEl.play().catch(() => {});
+      } else {
+        if (statusEl) statusEl.textContent = 'MP3 cargado y listo';
+        kittyReact(`¡Canción "${file.name.slice(0, 22)}" lista para la carta! 🎵✨`, true);
+      }
+    }
+
+    /*************************************************************************
+     * 2. CATÁLOGO DE INGREDIENTES Y ESTADO DEL JUEGO
+     *************************************************************************/
+    const FLAVORS = [
+      { id: 'vanilla', name: 'Vainilla', color: '#fff3b0', dark: '#e6c229', filling: '#ffccd5', emoji: '🌼' },
+      { id: 'strawberry', name: 'Fresa', color: '#ff8fab', dark: '#fb6f92', filling: '#ffffff', emoji: '🍓' },
+      { id: 'chocolate', name: 'Chocolate', color: '#7f4f24', dark: '#582f0e', filling: '#ffb3c6', emoji: '🍫' },
+      { id: 'matcha', name: 'Matcha', color: '#b7e4c7', dark: '#74c69d', filling: '#fff0f3', emoji: '🍵' },
+      { id: 'redvelvet', name: 'Red Velvet', color: '#c9184a', dark: '#800f2f', filling: '#fff8f0', emoji: '❤️' },
+      { id: 'rainbow', name: 'Arcoíris', color: 'url(#rainbowGrad)', dark: '#ff758f', filling: '#ffffff', emoji: '🌈', isRainbow: true }
+    ];
+
+    const FROSTINGS = [
+      { id: 'none', name: 'Sin Glaseado', color: 'transparent', emoji: '🚫' },
+      { id: 'pink', name: 'Fresa', color: '#ff758f', emoji: '🌸' },
+      { id: 'white', name: 'Nata', color: '#ffffff', emoji: '☁️' },
+      { id: 'choco', name: 'Choco', color: '#5c3317', emoji: '🍩' },
+      { id: 'lemon', name: 'Limón', color: '#ffe169', emoji: '🍋' },
+      { id: 'lavender', name: 'Mora', color: '#cdb4db', emoji: '🍇' },
+      { id: 'mint', name: 'Menta', color: '#a8e6cf', emoji: '🌿' }
+    ];
+
+    const CREAMS = [
+      { id: 'none', name: 'Sin borde', color: 'transparent', stroke: '#ccc', emoji: '🚫' },
+      { id: 'white', name: 'Blanca', color: '#ffffff', stroke: '#ffb3c6', emoji: '🤍' },
+      { id: 'pink', name: 'Rosa', color: '#ffb3c6', stroke: '#ff477e', emoji: '🩷' },
+      { id: 'yellow', name: 'Vainilla', color: '#fff3b0', stroke: '#f4a261', emoji: '💛' }
+    ];
+
+    const TOPPINGS = [
+      { id: 'strawberry', name: 'Fresa', emoji: '🍓' },
+      { id: 'cherry', name: 'Cereza', emoji: '🍒' },
+      { id: 'blueberry', name: 'Arándano', emoji: '🫐' },
+      { id: 'oreo', name: 'Oreo', emoji: '🍪' },
+      { id: 'macaron', name: 'Macaron', emoji: '🧁' },
+      { id: 'heart_cookie', name: 'Corazón', emoji: '💖', sprayable: true },
+      { id: 'star_sugar', name: 'Estrellita', emoji: '⭐', sprayable: true },
+      { id: 'mini_bow', name: 'Lacito', emoji: '🎀', sprayable: true }
+    ];
+
+    const TOPPERS = [
+      { id: 'kitty_classic', name: 'Kitty Clásica', emoji: '🐱' },
+      { id: 'kitty_chef', name: 'Kitty Chef', emoji: '👩‍🍳' },
+      { id: 'kitty_princess', name: 'Kitty Princesa', emoji: '👑' },
+      { id: 'kitty_bear', name: 'Osito Tiny Chum', emoji: '🧸' },
+      { id: 'rainbow_arch', name: 'Arcoíris', emoji: '🌈' },
+      { id: 'sign_bday', name: 'Letrero Kitty', emoji: '🪧' }
+    ];
+
+    const CANDLE_TYPES = [
+      { id: 'pink', name: 'Vela Rosa', emoji: '🕯️', color: '#ff477e', stripe: '#ffffff' },
+      { id: 'blue', name: 'Vela Celeste', emoji: '🩵', color: '#4cc9f0', stripe: '#ffffff' },
+      { id: 'gold', name: 'Vela Dorada', emoji: '✨', color: '#ffb703', stripe: '#fff3b0' },
+      { id: 'num1', name: 'Vela N° 1', emoji: '1️⃣', color: '#ff1e56', stripe: '#ffd166' }
+    ];
+
+    const TEXT_STYLES = {
+      pink: { fill: '#ff1e56', stroke: '#ffffff', bannerText: '#e11d48' },
+      choco: { fill: '#582f0e', stroke: '#fff8f0', bannerText: '#582f0e' },
+      gold: { fill: '#d97706', stroke: '#ffffff', bannerText: '#b45309' },
+      rainbow: { fill: 'url(#rainbowTextGrad)', stroke: '#ffffff', bannerText: '#db2777' }
+    };
+
+    const THANK_YOU_MESSAGES = [
+    "Se que esta canción te gusta mucho y por eso la puse solo para tí, no debí reaccionar así ayer, solo quiero que sepas con esta pequeña carta que todo es por y unicamente para tí, t amu mucho mi Camilita.",      "Bajo la luz de la luna este pastel brilla como nunca. Gracias por dedicarle tanta dulzura y detalle a mi pedido especial, mi bby romeo favorita/o.",
+    ];
+
+    let cakeState = {
+      tiers: [
+        { flavor: 'strawberry', frosting: 'none', cream: 'none' }
+      ],
+      toppings: [],
+      specials: [],
+      cakeText: 'Para ti con amor ❤️',
+      cakeTextColor: 'pink'
+    };
+
+    let currentStep = 1;
+    let selectedToppingTool = 'strawberry';
+    let gameMode = 'free';
+    let currentOrder = null;
+    let orderLetterShown = false;
+    let historyStack = [];
+    let activeDrag = null;
+    let lastAddedTierIndex = -1;
+
+    function getTierGeometry(count) {
+      if (count === 0) return [];
+      if (count === 1) {
+        return [{ x: 95, y: 245, w: 210, h: 82 }];
+      }
+      if (count === 2) {
+        return [
+          { x: 90, y: 252, w: 220, h: 75 },
+          { x: 118, y: 185, w: 164, h: 67 }
+        ];
+      }
+      return [
+        { x: 85, y: 257, w: 230, h: 70 },
+        { x: 112, y: 196, w: 176, h: 61 },
+        { x: 138, y: 142, w: 124, h: 54 }
+      ];
+    }
+
+    /*************************************************************************
+     * 3. INICIALIZACIÓN DE INTERFAZ, CARRUSELES Y CONFIGURACIÓN PWA MÓVIL
+     *************************************************************************/
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('btn-install-app');
+      if (installBtn) installBtn.classList.add('pulse-cta');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-app');
+      if (installBtn) installBtn.classList.add('hidden');
+      kittyReact("¡Kitty Bakery instalada en tu celular! 📲💖", true);
+    });
+
+    function generateAppIconDataUrl() {
+      const iconCanvas = document.createElement('canvas');
+      iconCanvas.width = 512;
+      iconCanvas.height = 512;
+      const ctx = iconCanvas.getContext('2d');
+
+      // Fondo redondeado rosa pastel
+      ctx.fillStyle = '#ff758f';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = '#fff0f6';
+      ctx.beginPath();
+      ctx.roundRect(32, 32, 448, 448, 96);
+      ctx.fill();
+
+      // Moño icónico de Hello Kitty en el centro
+      ctx.fillStyle = '#ff1e56';
+      ctx.strokeStyle = '#800f2f';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(220, 256);
+      ctx.bezierCurveTo(140, 140, 60, 160, 80, 256);
+      ctx.bezierCurveTo(60, 352, 140, 372, 220, 256);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(292, 256);
+      ctx.bezierCurveTo(372, 140, 452, 160, 432, 256);
+      ctx.bezierCurveTo(452, 352, 372, 372, 292, 256);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath();
+      ctx.ellipse(256, 256, 42, 48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      return iconCanvas.toDataURL('image/png');
+    }
+
+    function setupPWAMobileApp() {
+      try {
+        const iconUrl = generateAppIconDataUrl();
+        const appleLink = document.getElementById('apple-touch-icon-link');
+        const favLink = document.getElementById('favicon-link');
+        if (appleLink) appleLink.href = iconUrl;
+        if (favLink) favLink.href = iconUrl;
+
+        const manifestObj = {
+          name: 'Kitty Bakery - Pastelería Hello Kitty',
+          short_name: 'Kitty Bakery',
+          description: 'Juego kawaii de pastelería temática de Hello Kitty',
+          start_url: window.location.href,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#fff0f6',
+          theme_color: '#ff758f',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestEl = document.getElementById('dynamic-manifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+
+        // Ocultar botón si ya se abrió como app instalada
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+          const installBtn = document.getElementById('btn-install-app');
+          if (installBtn) installBtn.classList.add('hidden');
+        }
+
+        // Registrar Service Worker ligero para caché offline si se sirve por HTTPS/localhost
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          const swCode = `
+            const CACHE_NAME = 'kitty-bakery-v1';
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                caches.open(CACHE_NAME).then(cache =>
+                  cache.match(e.request).then(cached => {
+                    const fetched = fetch(e.request).then(res => {
+                      if (res && res.status === 200) cache.put(e.request, res.clone());
+                      return res;
+                    }).catch(() => cached);
+                    return cached || fetched;
+                  })
+                )
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (err) {}
+    }
+
+    async function triggerAppInstall() {
+      playPopSound(110);
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+      } else {
+        document.getElementById('install-app-modal').classList.remove('hidden');
+      }
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-app-modal').classList.add('hidden');
+    }
+
+    function initApp() {
+      setupPWAMobileApp();
+      renderOptionButtons();
+      addRainbowGradientDef();
+      saveHistory();
+      syncUIWithState();
+      renderCake();
+      setupPointerDragSystem();
+    }
+
+    function addRainbowGradientDef() {
+      const svg = document.getElementById('cake-svg');
+      const defs = svg.querySelector('defs');
+      const grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+      grad.setAttribute('id', 'rainbowGrad');
+      grad.setAttribute('x1', '0%');
+      grad.setAttribute('y1', '0%');
+      grad.setAttribute('x2', '100%');
+      grad.setAttribute('y2', '0%');
+      [
+        { offset: '0%', color: '#ff9ebb' },
+        { offset: '25%', color: '#ffd166' },
+        { offset: '50%', color: '#a8e6cf' },
+        { offset: '75%', color: '#a0c4ff' },
+        { offset: '100%', color: '#bdb2ff' }
+      ].forEach(s => {
+        const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop.setAttribute('offset', s.offset);
+        stop.setAttribute('stop-color', s.color);
+        grad.appendChild(stop);
+      });
+      defs.appendChild(grad);
+
+      const textGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+      textGrad.setAttribute('id', 'rainbowTextGrad');
+      textGrad.setAttribute('x1', '0%');
+      textGrad.setAttribute('y1', '0%');
+      textGrad.setAttribute('x2', '100%');
+      textGrad.setAttribute('y2', '0%');
+      [
+        { offset: '0%', color: '#ff1e56' },
+        { offset: '33%', color: '#ff9e00' },
+        { offset: '66%', color: '#00b4d8' },
+        { offset: '100%', color: '#9b5de5' }
+      ].forEach(s => {
+        const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop.setAttribute('offset', s.offset);
+        stop.setAttribute('stop-color', s.color);
+        textGrad.appendChild(stop);
+      });
+      defs.appendChild(textGrad);
+    }
+
+    function renderOptionButtons() {
+      const targetFlavorId = (gameMode === 'order' && currentOrder) ? currentOrder.flavor.id : null;
+      const targetFrostingId = (gameMode === 'order' && currentOrder) ? currentOrder.frosting.id : null;
+      const targetToppingId = (gameMode === 'order' && currentOrder) ? currentOrder.topping.id : null;
+      const targetTopperId = (gameMode === 'order' && currentOrder) ? currentOrder.topper.id : null;
+
+      // Paso 1: Pisos
+      document.getElementById('flavor-options').innerHTML = FLAVORS.map(f => {
+        const isTarget = f.id === targetFlavorId;
+        return `
+        <div data-drag-cat="tier" data-drag-id="${f.id}" data-drag-emoji="${f.emoji}" data-drag-label="Bizcocho ${f.name}"
+          class="tray-ingredient ingredient-card shrink-0 w-20 flex flex-col items-center justify-center p-1.5 rounded-2xl border-2 border-pink-200 bg-white relative ${isTarget ? 'order-target-highlight' : ''}">
+          ${isTarget ? '<span class="absolute -top-1.5 -right-1 text-[10px] bg-amber-400 text-amber-950 font-black px-1 rounded-full">★</span>' : ''}
+          <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg border border-black/10 shadow-inner pointer-events-none mb-0.5" style="background: ${f.isRainbow ? 'linear-gradient(90deg,#ff9ebb,#ffd166,#a8e6cf,#a0c4ff)' : f.color}">
+            ${f.emoji}
+          </span>
+          <span class="text-[11px] font-extrabold text-pink-900 pointer-events-none truncate w-full text-center">${f.name}</span>
+        </div>
+      `}).join('');
+
+      // Paso 2: Glaseados
+      document.getElementById('frosting-options').innerHTML = FROSTINGS.map(fr => {
+        const isTarget = fr.id === targetFrostingId;
+        return `
+        <div data-drag-cat="frosting" data-drag-id="${fr.id}" data-drag-emoji="🍯" data-drag-label="Glaseado ${fr.name}"
+          class="tray-ingredient ingredient-card shrink-0 w-20 flex flex-col items-center justify-center p-1.5 rounded-2xl border-2 border-pink-200 bg-white relative ${isTarget ? 'order-target-highlight' : ''}">
+          ${isTarget ? '<span class="absolute -top-1.5 -right-1 text-[10px] bg-amber-400 text-amber-950 font-black px-1 rounded-full">★</span>' : ''}
+          <span class="w-9 h-9 rounded-full flex items-center justify-center text-base border-2 border-pink-300 shadow-inner pointer-events-none mb-0.5" style="background-color: ${fr.color}">
+            ${fr.emoji}
+          </span>
+          <span class="text-[11px] font-extrabold text-pink-900 pointer-events-none truncate w-full text-center">${fr.name}</span>
+        </div>
+      `}).join('');
+
+      // Paso 3: Cremas
+      document.getElementById('cream-options').innerHTML = CREAMS.map(cr => `
+        <div data-drag-cat="cream" data-drag-id="${cr.id}" data-drag-emoji="${cr.emoji}" data-drag-label="Crema ${cr.name}"
+          class="tray-ingredient ingredient-card shrink-0 w-24 flex flex-col items-center justify-center p-1.5 rounded-2xl border-2 border-pink-200 bg-white">
+          <span class="w-9 h-9 rounded-full flex items-center justify-center text-lg border-2 pointer-events-none mb-0.5" style="background-color: ${cr.color}; border-color: ${cr.stroke}">
+            ${cr.emoji}
+          </span>
+          <span class="text-[11px] font-extrabold text-pink-900 pointer-events-none">Crema ${cr.name}</span>
+        </div>
+      `).join('');
+
+      // Paso 4: Frutas y Toppings
+      document.getElementById('topping-options').innerHTML = TOPPINGS.map(t => {
+        const isTarget = t.id === targetToppingId;
+        return `
+        <div data-drag-cat="topping" data-drag-id="${t.id}" data-drag-emoji="${t.emoji}" data-drag-label="${t.name}"
+          class="tray-ingredient ingredient-card shrink-0 w-20 flex flex-col items-center justify-center p-1.5 rounded-2xl border-2 relative ${isTarget ? 'order-target-highlight' : (selectedToppingTool === t.id ? 'border-pink-500 bg-pink-50' : 'border-pink-200 bg-white')}">
+          ${isTarget ? '<span class="absolute -top-1.5 -right-1 text-[10px] bg-amber-400 text-amber-950 font-black px-1 rounded-full">★</span>' : ''}
+          <span class="text-2xl mb-0.5 pointer-events-none leading-none py-1">${t.emoji}</span>
+          <span class="text-[10px] font-extrabold text-pink-900 text-center truncate w-full pointer-events-none">${t.name}</span>
+        </div>
+      `}).join('');
+
+      // Paso 5: Adornos Hello Kitty + Velitas
+      const toppersHTML = TOPPERS.map(tp => {
+        const isTarget = tp.id === targetTopperId;
+        return `
+        <div data-drag-cat="topper" data-drag-id="${tp.id}" data-drag-emoji="${tp.emoji}" data-drag-label="${tp.name}"
+          class="tray-ingredient ingredient-card shrink-0 w-24 flex flex-col items-center justify-center p-1.5 rounded-2xl border-2 border-pink-200 bg-white relative ${isTarget ? 'order-target-highlight' : ''}">
+          ${isTarget ? '<span class="absolute -top-1.5 -right-1 text-[10px] bg-amber-400 text-amber-950 font-black px-1 rounded-full">★</span>' : ''}
+          <span class="text-2xl mb-0.5 pointer-events-none leading-none py-1">${tp.emoji}</span>
+          <span class="text-[10px] font-extrabold text-pink-900 text-center truncate w-full pointer-events-none">${tp.name}</span>
+        </div>
+      `}).join('');
+
+      const candlesHTML = CANDLE_TYPES.map(cn => `
+        <div data-drag-cat="candle" data-drag-id="${cn.id}" data-drag-emoji="${cn.emoji}" data-drag-label="${cn.name}"
+          class="tray-ingredient ingredient-card shrink-0 w-20 flex flex-col items-center justify-center p-1.5 rounded-2xl border-2 border-amber-200 bg-amber-50/70">
+          <span class="text-2xl mb-0.5 pointer-events-none leading-none py-1">${cn.emoji}</span>
+          <span class="text-[10px] font-extrabold text-amber-900 text-center truncate w-full pointer-events-none">${cn.name}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('kitty-special-options').innerHTML = toppersHTML + candlesHTML;
+    }
+
+    function scrollActiveTray(deltaX) {
+      const containerIds = ['flavor-options', 'frosting-options', 'cream-options', 'topping-options', 'kitty-special-options'];
+      const el = document.getElementById(containerIds[currentStep - 1]);
+      if (el) {
+        el.scrollBy({ left: deltaX, behavior: 'smooth' });
+        playPopSound(60);
+      }
+    }
+
+    function focusOrderIngredient(stepNumber, itemId) {
+      setStep(stepNumber);
+      setTimeout(() => {
+        const panel = document.getElementById(`panel-step-${stepNumber}`);
+        if (!panel) return;
+        const targetCard = panel.querySelector(`[data-drag-id="${itemId}"]`);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      }, 60);
+    }
+
+    /*************************************************************************
+     * 4. NAVEGACIÓN DE PASOS Y REACCIONES DE HELLO KITTY
+     *************************************************************************/
+    function setStep(step) {
+      currentStep = step;
+      playPopSound(step * 40);
+
+      document.querySelectorAll('.step-tab').forEach((btn, idx) => {
+        if (idx + 1 === step) {
+          btn.className = 'step-tab shrink-0 flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all bg-pink-500 text-white shadow-xs';
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          btn.className = 'step-tab shrink-0 flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all text-pink-700';
+        }
+      });
+
+      document.querySelectorAll('.step-panel').forEach((panel, idx) => {
+        panel.classList.toggle('hidden', idx + 1 !== step);
+      });
+
+      const stepNames = [
+        'Paso 1/5 • Pisos',
+        'Paso 2/5 • Glaseado',
+        'Paso 3/5 • Crema',
+        'Paso 4/5 • Frutas',
+        'Paso 5/5 • Kitty'
+      ];
+      const stepHints = [
+        '👆 Toca o arrastra un bizcocho para apilar pisos (máx. 3)',
+        '🍯 Toca o arrastra un glaseado sobre los pisos del pastel',
+        '🍦 Toca o arrastra crema chantilly para decorar los bordes',
+        '🍓 Toca o desliza frutas sobre el pastel para decorar',
+        '🎀 Toca o arrastra figuras de Hello Kitty y velitas'
+      ];
+      document.getElementById('stage-badge').textContent = stepNames[step - 1];
+      document.getElementById('placement-hint').textContent = stepHints[step - 1];
+
+      updateStepAuxActions();
+
+      document.getElementById('btn-prev-step').disabled = step === 1;
+      const nextBtn = document.getElementById('btn-next-step');
+      if (step === 5) {
+        nextBtn.textContent = '🎂 ¡Terminar!';
+        nextBtn.classList.add('pulse-cta');
+        nextBtn.onclick = finishCake;
+      } else {
+        nextBtn.textContent = 'Siguiente →';
+        nextBtn.classList.remove('pulse-cta');
+        nextBtn.onclick = () => changeStep(1);
+      }
+    }
+
+    function updateStepAuxActions() {
+      const auxContainer = document.getElementById('step-aux-actions');
+      if (!auxContainer) return;
+
+      if (currentStep === 1) {
+        const count = cakeState.tiers.length;
+        auxContainer.innerHTML = `
+          <button onclick="removeTopTier()" ${count === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl bg-rose-100 active:scale-95 border border-rose-300 text-rose-700 text-[11px] font-extrabold disabled:opacity-40">
+            ➖ Quitar piso (${count}/3)
+          </button>
+        `;
+      } else if (currentStep === 2) {
+        auxContainer.innerHTML = `
+          <button onclick="clearAllFrosting()" class="px-2.5 py-1.5 rounded-xl bg-gray-100 active:scale-95 border border-gray-300 text-gray-700 text-[11px] font-extrabold">
+            🧹 Limpiar glaseado
+          </button>
+        `;
+      } else if (currentStep === 3) {
+        auxContainer.innerHTML = `
+          <button onclick="clearAllPiping()" class="px-2.5 py-1.5 rounded-xl bg-gray-100 active:scale-95 border border-gray-300 text-gray-700 text-[11px] font-extrabold">
+            🧹 Limpiar crema
+          </button>
+        `;
+      } else if (currentStep === 4) {
+        auxContainer.innerHTML = `
+          <button onclick="autoDecorateToppings()" class="px-2.5 py-1.5 rounded-xl bg-pink-100 active:scale-95 border border-pink-300 text-pink-700 text-[11px] font-extrabold">
+            ✨ Fila mágica
+          </button>
+          <button onclick="clearToppings()" class="px-2.5 py-1.5 rounded-xl bg-gray-100 active:scale-95 border border-gray-300 text-gray-600 text-[11px] font-bold">
+            Limpiar
+          </button>
+        `;
+      } else if (currentStep === 5) {
+        const hasCandles = cakeState.specials.some(s => s.kind === 'candle');
+        auxContainer.innerHTML = `
+          ${hasCandles ? `<button onclick="toggleBlowCandles()" class="px-2.5 py-1.5 rounded-xl bg-sky-100 active:scale-95 border border-sky-300 text-sky-800 text-[11px] font-extrabold">🌬️ Soplar velas</button>` : ''}
+          <button onclick="clearSpecialItems()" class="px-2.5 py-1.5 rounded-xl bg-gray-100 active:scale-95 border border-gray-300 text-gray-600 text-[11px] font-bold">
+            Limpiar
+          </button>
+        `;
+      }
+    }
+
+    function changeStep(delta) {
+      const next = Math.min(5, Math.max(1, currentStep + delta));
+      setStep(next);
+    }
+
+    function updateKittyGaze(clientX, clientY) {
+      const kittySvg = document.getElementById('kitty-svg');
+      const pupilL = document.getElementById('kitty-pupil-l');
+      const pupilR = document.getElementById('kitty-pupil-r');
+      if (!kittySvg || !pupilL || !pupilR) return;
+
+      const rect = kittySvg.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const dx = Math.max(-3.5, Math.min(3.5, (clientX - centerX) / 55));
+      const dy = Math.max(-3.5, Math.min(3.5, (clientY - centerY) / 55));
+
+      pupilL.setAttribute('cx', 76 + dx);
+      pupilL.setAttribute('cy', 110 + dy);
+      pupilR.setAttribute('cx', 140 + dx);
+      pupilR.setAttribute('cy', 110 + dy);
+    }
+
+    function resetKittyGaze() {
+      const pupilL = document.getElementById('kitty-pupil-l');
+      const pupilR = document.getElementById('kitty-pupil-r');
+      if (pupilL && pupilR) {
+        pupilL.setAttribute('cx', 76);
+        pupilL.setAttribute('cy', 110);
+        pupilR.setAttribute('cx', 140);
+        pupilR.setAttribute('cy', 110);
+      }
+    }
+
+    let speechTimeout = null;
+    function kittyReact(message, happyEyes = true) {
+      const speechEl = document.getElementById('kitty-speech');
+      speechEl.textContent = `"${message}"`;
+      
+      const normalEyes = document.getElementById('kitty-eyes-normal');
+      const happyEyesEl = document.getElementById('kitty-eyes-happy');
+      if (happyEyes) {
+        normalEyes.classList.add('hidden');
+        happyEyesEl.classList.remove('hidden');
+      }
+
+      clearTimeout(speechTimeout);
+      speechTimeout = setTimeout(() => {
+        normalEyes.classList.remove('hidden');
+        happyEyesEl.classList.add('hidden');
+      }, 1700);
+    }
+
+    function pokeKitty() {
+      playPopSound(150);
+      const phrases = [
+        "¡Miau! ¡Puedes tocar o arrastrar cualquier ingrediente al pastel! 🎀",
+        "¡Este pastel se ve súper esponjoso y delicioso! 🍓✨",
+        "¡Prueba el modo Pedido Especial para recibir mi carta! 💌",
+        "¡Las fresas y los lazos dulces son mis favoritos! 🍎"
+      ];
+      kittyReact(phrases[Math.floor(Math.random() * phrases.length)], true);
+    }
+
+    /*************************************************************************
+     * 5. SISTEMA DUAL DE JUGABILIDAD: TOQUE RÁPIDO + ARRASTRE TÁCTIL
+     *************************************************************************/
+    function clientToSvgCoords(clientX, clientY) {
+      const svg = document.getElementById('cake-svg');
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function isPointInsideCakeStage(clientX, clientY) {
+      const wrapper = document.getElementById('cake-stage-wrapper');
+      const rect = wrapper.getBoundingClientRect();
+      return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+    }
+
+    function getTierIndexAtSvgPoint(svgX, svgY) {
+      const geoms = getTierGeometry(cakeState.tiers.length);
+      for (let i = geoms.length - 1; i >= 0; i--) {
+        const g = geoms[i];
+        if (svgX >= g.x - 14 && svgX <= g.x + g.w + 14 && svgY >= g.y - 16 && svgY <= g.y + g.h + 10) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    function isValidCakeDropPoint(svgX, svgY) {
+      if (cakeState.tiers.length === 0) {
+        return svgX >= 80 && svgX <= 320 && svgY >= 160 && svgY <= 345;
+      }
+      const geoms = getTierGeometry(cakeState.tiers.length);
+      for (let i = 0; i < geoms.length; i++) {
+        const g = geoms[i];
+        if (svgX >= g.x - 8 && svgX <= g.x + g.w + 8 && svgY >= g.y - 24 && svgY <= g.y + g.h + 4) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Aplica el ingrediente automáticamente si el jugador hace un toque rápido en la barra
+    function applyQuickTapIngredient(category, id, emoji, label) {
+      if (category === 'tier') {
+        addTierWithFlavor(id, null);
+        return;
+      }
+
+      if (cakeState.tiers.length === 0) {
+        cakeState.tiers.push({ flavor: 'strawberry', frosting: 'none', cream: 'none' });
+      }
+
+      const geoms = getTierGeometry(cakeState.tiers.length);
+      const topTier = geoms[geoms.length - 1];
+
+      if (category === 'frosting') {
+        // Cubre el siguiente piso sin este glaseado, o todos los pisos
+        const targetIdx = cakeState.tiers.findIndex(t => t.frosting !== id);
+        if (targetIdx !== -1) {
+          cakeState.tiers[targetIdx].frosting = id;
+        } else {
+          cakeState.tiers.forEach(t => { t.frosting = id; });
+        }
+        const fr = FROSTINGS.find(f => f.id === id);
+        spawnParticles(200, topTier.y + 15, '✨');
+        playSparkleSound();
+        kittyReact(`¡Glaseado de ${fr.name} aplicado! ✨`, true);
+      } else if (category === 'cream') {
+        const targetIdx = cakeState.tiers.findIndex(t => t.cream !== id);
+        if (targetIdx !== -1) {
+          cakeState.tiers[targetIdx].cream = id;
+        } else {
+          cakeState.tiers.forEach(t => { t.cream = id; });
+        }
+        spawnParticles(200, topTier.y + topTier.h - 4, '✨');
+        playPopSound(130);
+        kittyReact("¡Borde de crema chantilly listo! 🍦", true);
+      } else if (category === 'topping') {
+        // Coloca la fruta/topping en un punto aleatorio bonito sobre algún piso
+        const randTier = geoms[Math.floor(Math.random() * geoms.length)];
+        const rx = Math.round(randTier.x + 22 + Math.random() * (randTier.w - 44));
+        const ry = Math.round(randTier.y + 8 + Math.random() * (randTier.h * 0.45));
+        cakeState.toppings.push({
+          uid: 'tp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          id,
+          x: rx,
+          y: ry
+        });
+        spawnParticles(rx, ry, emoji);
+        playPopSound(135);
+      } else if (category === 'topper' || category === 'candle') {
+        const offsetX = category === 'candle'
+          ? Math.round(topTier.x + 26 + Math.random() * (topTier.w - 52))
+          : 200;
+        const posY = Math.round(topTier.y + 2);
+        cakeState.specials.push({
+          uid: 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          kind: category,
+          id,
+          x: offsetX,
+          y: posY,
+          lit: true
+        });
+        spawnParticles(offsetX, posY - 12, emoji);
+        playSparkleSound();
+        kittyReact(`¡Qué hermoso queda ${label} en la cima! 🎀`, true);
+      }
+
+      saveHistory();
+      syncUIWithState();
+      renderCake();
+      checkSpecialOrderCompletion();
+    }
+
+    function setupPointerDragSystem() {
+      const ghost = document.getElementById('drag-ghost');
+      const ghostIcon = document.getElementById('drag-ghost-icon');
+      const ghostLabel = document.getElementById('drag-ghost-label');
+      const stageWrapper = document.getElementById('cake-stage-wrapper');
+
+      document.addEventListener('pointerdown', (e) => {
+        const trayItem = e.target.closest('[data-drag-cat]');
+        if (trayItem) {
+          initAudio();
+          const cat = trayItem.getAttribute('data-drag-cat');
+          const id = trayItem.getAttribute('data-drag-id');
+          const emoji = trayItem.getAttribute('data-drag-emoji');
+          const label = trayItem.getAttribute('data-drag-label');
+
+          if (cat === 'topping') {
+            selectedToppingTool = id;
+            renderOptionButtons();
+          }
+
+          activeDrag = {
+            source: 'tray',
+            category: cat,
+            id,
+            emoji,
+            label,
+            existingUid: null,
+            startX: e.clientX,
+            startY: e.clientY,
+            lastSprayX: -999,
+            lastSprayY: -999,
+            lastTierApplied: -1,
+            moved: false
+          };
+          updateKittyGaze(e.clientX, e.clientY);
+          return;
+        }
+
+        const placedTopping = e.target.closest('[data-placed-topping-uid]');
+        if (placedTopping) {
+          e.preventDefault();
+          initAudio();
+          const uid = placedTopping.getAttribute('data-placed-topping-uid');
+          const item = cakeState.toppings.find(t => t.uid === uid);
+          if (!item) return;
+          const meta = TOPPINGS.find(t => t.id === item.id);
+
+          activeDrag = {
+            source: 'cake',
+            category: 'move_topping',
+            id: item.id,
+            emoji: meta ? meta.emoji : '🍓',
+            label: 'Mover (fuera = quitar)',
+            existingUid: uid,
+            startX: e.clientX,
+            startY: e.clientY,
+            moved: false
+          };
+
+          ghostIcon.textContent = activeDrag.emoji;
+          ghostLabel.textContent = activeDrag.label;
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+          ghost.classList.remove('hidden');
+          stageWrapper.classList.add('cake-drop-active');
+          playPopSound(70);
+          return;
+        }
+
+        const placedSpecial = e.target.closest('[data-placed-special-uid]');
+        if (placedSpecial) {
+          e.preventDefault();
+          initAudio();
+          const uid = placedSpecial.getAttribute('data-placed-special-uid');
+          const item = cakeState.specials.find(s => s.uid === uid);
+          if (!item) return;
+
+          const meta = item.kind === 'topper'
+            ? TOPPERS.find(t => t.id === item.id)
+            : CANDLE_TYPES.find(c => c.id === item.id);
+
+          activeDrag = {
+            source: 'cake',
+            category: 'move_special',
+            kind: item.kind,
+            id: item.id,
+            emoji: meta ? meta.emoji : '🎀',
+            label: item.kind === 'candle' ? 'Mover o tocar para soplar' : 'Mover adorno',
+            existingUid: uid,
+            startX: e.clientX,
+            startY: e.clientY,
+            moved: false
+          };
+
+          ghostIcon.textContent = activeDrag.emoji;
+          ghostLabel.textContent = activeDrag.label;
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+          ghost.classList.remove('hidden');
+          stageWrapper.classList.add('cake-drop-active');
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        updateKittyGaze(e.clientX, e.clientY);
+        if (!activeDrag) return;
+
+        const dx = Math.abs(e.clientX - activeDrag.startX);
+        const dy = Math.abs(e.clientY - activeDrag.startY);
+
+        // Si el jugador desliza horizontalmente en la bandeja inferior, dejamos que el carrusel haga scroll libre
+        if (activeDrag.source === 'tray' && !activeDrag.moved && dx > 12 && dx > dy) {
+          activeDrag = null;
+          return;
+        }
+
+        const distFromStart = Math.hypot(dx, dy);
+        if (distFromStart > 12) {
+          if (!activeDrag.moved && activeDrag.source === 'tray') {
+            ghostIcon.textContent = activeDrag.emoji;
+            ghostLabel.textContent = activeDrag.label;
+            ghost.classList.remove('hidden');
+            stageWrapper.classList.add('cake-drop-active');
+            playPopSound(110);
+          }
+          activeDrag.moved = true;
+        }
+
+        if (!activeDrag.moved) return;
+
+        ghost.style.left = `${e.clientX}px`;
+        ghost.style.top = `${e.clientY}px`;
+
+        if (isPointInsideCakeStage(e.clientX, e.clientY)) {
+          const svgP = clientToSvgCoords(e.clientX, e.clientY);
+
+          if (activeDrag.category === 'frosting' || activeDrag.category === 'cream') {
+            const tierIdx = getTierIndexAtSvgPoint(svgP.x, svgP.y);
+            if (tierIdx !== -1 && tierIdx !== activeDrag.lastTierApplied) {
+              activeDrag.lastTierApplied = tierIdx;
+              if (activeDrag.category === 'frosting') {
+                cakeState.tiers[tierIdx].frosting = activeDrag.id;
+                playSparkleSound();
+              } else {
+                cakeState.tiers[tierIdx].cream = activeDrag.id;
+                playPopSound(130);
+              }
+              spawnParticles(svgP.x, svgP.y, '✨');
+              renderCake();
+              checkSpecialOrderCompletion();
+            }
+          }
+
+          if (activeDrag.category === 'topping' && isValidCakeDropPoint(svgP.x, svgP.y)) {
+            const distFromLast = Math.hypot(svgP.x - activeDrag.lastSprayX, svgP.y - activeDrag.lastSprayY);
+            const meta = TOPPINGS.find(t => t.id === activeDrag.id);
+            const minSpacing = (meta && meta.sprayable) ? 20 : 32;
+            if (distFromLast >= minSpacing) {
+              activeDrag.lastSprayX = svgP.x;
+              activeDrag.lastSprayY = svgP.y;
+              cakeState.toppings.push({
+                uid: 'tp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                id: activeDrag.id,
+                x: Math.round(svgP.x),
+                y: Math.round(svgP.y)
+              });
+              spawnParticles(svgP.x, svgP.y, activeDrag.emoji);
+              renderCake();
+              playPopSound(115 + Math.random() * 45);
+              checkSpecialOrderCompletion();
+            }
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!activeDrag) return;
+
+        ghost.classList.add('hidden');
+        stageWrapper.classList.remove('cake-drop-active');
+        resetKittyGaze();
+
+        // Si fue un toque rápido sin arrastrar desde la bandeja, aplicar al instante
+        if (activeDrag.source === 'tray' && !activeDrag.moved) {
+          applyQuickTapIngredient(activeDrag.category, activeDrag.id, activeDrag.emoji, activeDrag.label);
+          activeDrag = null;
+          return;
+        }
+
+        const insideStage = isPointInsideCakeStage(e.clientX, e.clientY);
+        const svgP = insideStage ? clientToSvgCoords(e.clientX, e.clientY) : null;
+
+        if (activeDrag.category === 'tier' && insideStage) {
+          addTierWithFlavor(activeDrag.id, svgP);
+        } else if ((activeDrag.category === 'frosting' || activeDrag.category === 'cream') && insideStage) {
+          const tierIdx = getTierIndexAtSvgPoint(svgP.x, svgP.y);
+          if (tierIdx !== -1 && tierIdx !== activeDrag.lastTierApplied) {
+            if (activeDrag.category === 'frosting') {
+              cakeState.tiers[tierIdx].frosting = activeDrag.id;
+              playSparkleSound();
+            } else {
+              cakeState.tiers[tierIdx].cream = activeDrag.id;
+              playPopSound(130);
+            }
+            spawnParticles(svgP.x, svgP.y, '✨');
+          }
+          saveHistory();
+          syncUIWithState();
+          renderCake();
+          checkSpecialOrderCompletion();
+        } else if (activeDrag.category === 'topping' && insideStage && isValidCakeDropPoint(svgP.x, svgP.y)) {
+          const distFromLast = Math.hypot(svgP.x - activeDrag.lastSprayX, svgP.y - activeDrag.lastSprayY);
+          if (distFromLast > 12) {
+            cakeState.toppings.push({
+              uid: 'tp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              id: activeDrag.id,
+              x: Math.round(svgP.x),
+              y: Math.round(svgP.y)
+            });
+            spawnParticles(svgP.x, svgP.y, activeDrag.emoji);
+            playPopSound(135);
+          }
+          saveHistory();
+          renderCake();
+          checkSpecialOrderCompletion();
+        } else if (activeDrag.category === 'move_topping') {
+          const idx = cakeState.toppings.findIndex(t => t.uid === activeDrag.existingUid);
+          if (idx !== -1) {
+            if (insideStage && isValidCakeDropPoint(svgP.x, svgP.y)) {
+              cakeState.toppings[idx].x = Math.round(svgP.x);
+              cakeState.toppings[idx].y = Math.round(svgP.y);
+              playPopSound(105);
+            } else {
+              cakeState.toppings.splice(idx, 1);
+              playPopSound(-90);
+              kittyReact("¡Adorno retirado! 🐾", false);
+            }
+            saveHistory();
+            renderCake();
+            checkSpecialOrderCompletion();
+          }
+        } else if ((activeDrag.category === 'topper' || activeDrag.category === 'candle') && insideStage && isValidCakeDropPoint(svgP.x, svgP.y)) {
+          cakeState.specials.push({
+            uid: 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            kind: activeDrag.category,
+            id: activeDrag.id,
+            x: Math.round(svgP.x),
+            y: Math.round(svgP.y),
+            lit: true
+          });
+          spawnParticles(svgP.x, svgP.y, activeDrag.emoji);
+          playSparkleSound();
+          saveHistory();
+          syncUIWithState();
+          renderCake();
+          checkSpecialOrderCompletion();
+        } else if (activeDrag.category === 'move_special') {
+          const idx = cakeState.specials.findIndex(s => s.uid === activeDrag.existingUid);
+          if (idx !== -1) {
+            const item = cakeState.specials[idx];
+            if (!activeDrag.moved && item.kind === 'candle') {
+              item.lit = !item.lit;
+              if (!item.lit) {
+                playBlowSound();
+                kittyReact("¡Fiuuu! ¡Deseo concedido! 🎉💖", true);
+              } else {
+                playSparkleSound();
+                kittyReact("¡Velita encendida otra vez! 🕯️✨", true);
+              }
+              renderCake();
+            } else if (insideStage && isValidCakeDropPoint(svgP.x, svgP.y)) {
+              item.x = Math.round(svgP.x);
+              item.y = Math.round(svgP.y);
+              playPopSound(100);
+              saveHistory();
+              renderCake();
+            } else if (activeDrag.moved) {
+              cakeState.specials.splice(idx, 1);
+              playPopSound(-90);
+              saveHistory();
+              syncUIWithState();
+              renderCake();
+              checkSpecialOrderCompletion();
+            }
+          }
+        }
+
+        activeDrag = null;
+      });
+    }
+
+    function spawnParticles(svgX, svgY, symbol) {
+      const layer = document.getElementById('layer-particles');
+      if (!layer) return;
+      for (let i = 0; i < 4; i++) {
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        const ox = svgX + (Math.random() - 0.5) * 34;
+        const oy = svgY + (Math.random() - 0.5) * 24;
+        txt.setAttribute('x', ox);
+        txt.setAttribute('y', oy);
+        txt.setAttribute('font-size', '14');
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('class', 'animate-pop');
+        txt.textContent = i % 2 === 0 ? '✨' : symbol;
+        layer.appendChild(txt);
+        setTimeout(() => txt.remove(), 450);
+      }
+    }
+
+    /*************************************************************************
+     * 6. ACCIONES DE CONSTRUCCIÓN DEL PASTEL
+     *************************************************************************/
+    function saveHistory() {
+      historyStack.push(JSON.stringify(cakeState));
+      if (historyStack.length > 25) historyStack.shift();
+      document.getElementById('btn-undo').disabled = historyStack.length <= 1;
+    }
+
+    function undoLastAction() {
+      if (historyStack.length <= 1) return;
+      historyStack.pop();
+      cakeState = JSON.parse(historyStack[historyStack.length - 1]);
+      lastAddedTierIndex = -1;
+      playPopSound(-80);
+      syncUIWithState();
+      renderCake();
+      checkSpecialOrderCompletion();
+      kittyReact("¡Listo! Deshicimos el último paso. 🐾", false);
+      document.getElementById('btn-undo').disabled = historyStack.length <= 1;
+    }
+
+    function resetCake(withConfirmSound = false) {
+      if (withConfirmSound) playPopSound(-120);
+      cakeState = {
+        tiers: [
+          { flavor: 'strawberry', frosting: 'none', cream: 'none' }
+        ],
+        toppings: [],
+        specials: [],
+        cakeText: 'Para ti con amor ❤️',
+        cakeTextColor: 'pink'
+      };
+      lastAddedTierIndex = 0;
+      orderLetterShown = false;
+      const dedInput = document.getElementById('dedication-input');
+      if (dedInput) dedInput.value = cakeState.cakeText;
+      historyStack = [];
+      saveHistory();
+      syncUIWithState();
+      renderCake();
+      if (gameMode === 'order') updateOrderChecklistUI();
+      kittyReact("¡Plato limpio! Toca o arrastra los bizcochos para armar tu pastel 🎂✨", true);
+    }
+
+    function syncUIWithState() {
+      updateStepAuxActions();
+    }
+
+    function clearAllFrosting() {
+      cakeState.tiers.forEach(t => { t.frosting = 'none'; });
+      saveHistory();
+      renderCake();
+      if (gameMode === 'order') updateOrderChecklistUI();
+      playPopSound(-50);
+    }
+
+    function addTierWithFlavor(flavorId, svgP) {
+      const fl = FLAVORS.find(f => f.id === flavorId);
+      if (cakeState.tiers.length < 3) {
+        cakeState.tiers.push({ flavor: flavorId, frosting: 'none', cream: 'none' });
+        lastAddedTierIndex = cakeState.tiers.length - 1;
+        playPopSound(45 + cakeState.tiers.length * 35);
+        kittyReact(`¡Piso ${cakeState.tiers.length} de ${fl.name} listo! ${fl.emoji}`, true);
+      } else {
+        const targetIdx = svgP ? Math.max(0, getTierIndexAtSvgPoint(svgP.x, svgP.y)) : 2;
+        cakeState.tiers[targetIdx].flavor = flavorId;
+        lastAddedTierIndex = targetIdx;
+        playPopSound(80);
+        kittyReact(`¡Cambiamos ese piso a sabor ${fl.name}! ${fl.emoji}`, true);
+      }
+      if (svgP) spawnParticles(svgP.x, svgP.y, fl.emoji);
+      saveHistory();
+      syncUIWithState();
+      renderCake();
+      checkSpecialOrderCompletion();
+    }
+
+    function removeTopTier() {
+      if (cakeState.tiers.length === 0) return;
+      cakeState.tiers.pop();
+      lastAddedTierIndex = -1;
+      playPopSound(-70);
+      saveHistory();
+      syncUIWithState();
+      renderCake();
+      checkSpecialOrderCompletion();
+      kittyReact("¡Quitamos el piso de arriba! 🍰", false);
+    }
+
+    function clearAllPiping() {
+      cakeState.tiers.forEach(t => { t.cream = 'none'; });
+      saveHistory();
+      renderCake();
+      playPopSound(-50);
+    }
+
+    function autoDecorateToppings() {
+      if (cakeState.tiers.length === 0) return;
+      const tiersGeom = getTierGeometry(cakeState.tiers.length);
+      tiersGeom.forEach((tier) => {
+        const count = Math.floor(tier.w / 32);
+        const startX = tier.x + 18;
+        const stepX = (tier.w - 36) / Math.max(1, count - 1);
+        for (let i = 0; i < count; i++) {
+          cakeState.toppings.push({
+            uid: 'tp_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+            id: selectedToppingTool,
+            x: Math.round(startX + i * stepX),
+            y: Math.round(tier.y + 6)
+          });
+        }
+      });
+      saveHistory();
+      renderCake();
+      checkSpecialOrderCompletion();
+      playSparkleSound();
+      kittyReact("¡Tarán! ¡Decoración mágica perfecta! ✨🍓", true);
+    }
+
+    function clearToppings() {
+      cakeState.toppings = [];
+      saveHistory();
+      renderCake();
+      if (gameMode === 'order') updateOrderChecklistUI();
+      playPopSound(-50);
+    }
+
+    function clearSpecialItems() {
+      cakeState.specials = [];
+      saveHistory();
+      syncUIWithState();
+      renderCake();
+      if (gameMode === 'order') updateOrderChecklistUI();
+      playPopSound(-50);
+    }
+
+    function toggleBlowCandles() {
+      const candles = cakeState.specials.filter(s => s.kind === 'candle');
+      if (candles.length === 0) return;
+      const anyLit = candles.some(c => c.lit);
+      candles.forEach(c => { c.lit = !anyLit; });
+      renderCake();
+      if (anyLit) {
+        playBlowSound();
+        kittyReact("¡Fiuuu! ¡Deseo concedido! 🎉💖", true);
+      } else {
+        playSparkleSound();
+        kittyReact("¡Velitas encendidas otra vez! 🕯️✨", true);
+      }
+    }
+
+    /*************************************************************************
+     * 7. MOTOR DE RENDERIZADO SVG DEL PASTEL EN TIEMPO REAL
+     *************************************************************************/
+    function renderCake() {
+      const tiersGeom = getTierGeometry(cakeState.tiers.length);
+
+      const spongeLayer = document.getElementById('layer-sponges');
+      const frostingLayer = document.getElementById('layer-frosting');
+      const toppingsLayer = document.getElementById('layer-toppings');
+      const textLayer = document.getElementById('layer-cake-text');
+      const specialsLayer = document.getElementById('layer-specials');
+
+      spongeLayer.innerHTML = '';
+      frostingLayer.innerHTML = '';
+      toppingsLayer.innerHTML = '';
+      textLayer.innerHTML = '';
+      specialsLayer.innerHTML = '';
+
+      if (cakeState.tiers.length === 0) {
+        const emptyHint = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        emptyHint.innerHTML = `
+          <rect x="105" y="245" width="190" height="76" rx="16" fill="rgba(255, 179, 198, 0.22)" stroke="#ff8fab" stroke-width="2.5" stroke-dasharray="6 5"/>
+          <text x="200" y="288" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#ff477e">Toca un bizcocho abajo 🎂</text>
+        `;
+        spongeLayer.appendChild(emptyHint);
+      }
+
+      cakeState.tiers.forEach((tierData, idx) => {
+        const t = tiersGeom[idx];
+        const flavor = FLAVORS.find(f => f.id === tierData.flavor) || FLAVORS[0];
+        const frosting = FROSTINGS.find(f => f.id === tierData.frosting);
+        const cream = CREAMS.find(c => c.id === tierData.cream);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        if (idx === lastAddedTierIndex) {
+          g.setAttribute('class', 'animate-tier-bounce');
+        }
+        
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', t.x);
+        rect.setAttribute('y', t.y);
+        rect.setAttribute('width', t.w);
+        rect.setAttribute('height', t.h);
+        rect.setAttribute('rx', 14);
+        rect.setAttribute('fill', flavor.color);
+        rect.setAttribute('stroke', flavor.dark);
+        rect.setAttribute('stroke-width', '3');
+        g.appendChild(rect);
+
+        const fillLine = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        fillLine.setAttribute('x', t.x + 2);
+        fillLine.setAttribute('y', t.y + t.h * 0.46);
+        fillLine.setAttribute('width', t.w - 4);
+        fillLine.setAttribute('height', 7);
+        fillLine.setAttribute('fill', flavor.filling);
+        fillLine.setAttribute('opacity', '0.85');
+        g.appendChild(fillLine);
+
+        const shade = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        shade.setAttribute('x', t.x + 3);
+        shade.setAttribute('y', t.y + t.h - 10);
+        shade.setAttribute('width', t.w - 6);
+        shade.setAttribute('height', 8);
+        shade.setAttribute('rx', 6);
+        shade.setAttribute('fill', flavor.dark);
+        shade.setAttribute('opacity', '0.18');
+        g.appendChild(shade);
+
+        spongeLayer.appendChild(g);
+
+        if (frosting) {
+          const fg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          const dripCount = Math.floor(t.w / 22);
+          const step = t.w / dripCount;
+          let dPath = `M ${t.x} ${t.y + 12} Q ${t.x} ${t.y} ${t.x + 14} ${t.y} L ${t.x + t.w - 14} ${t.y} Q ${t.x + t.w} ${t.y} ${t.x + t.w} ${t.y + 12} `;
+          
+          for (let i = dripCount; i > 0; i--) {
+            const xRight = t.x + i * step;
+            const xLeft = t.x + (i - 1) * step;
+            const xMid = (xRight + xLeft) / 2;
+            const dripLen = (i % 2 === 0) ? 26 : 16;
+            dPath += `L ${xRight} ${t.y + 15} Q ${xMid} ${t.y + 15 + dripLen} ${xLeft} ${t.y + 15} `;
+          }
+          dPath += 'Z';
+
+          const dripEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          dripEl.setAttribute('d', dPath);
+          dripEl.setAttribute('fill', frosting.color);
+          dripEl.setAttribute('stroke', 'rgba(89, 46, 59, 0.25)');
+          dripEl.setAttribute('stroke-width', '2');
+          fg.appendChild(dripEl);
+
+          const shine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          shine.setAttribute('d', `M ${t.x + 16} ${t.y + 7} L ${t.x + t.w * 0.45} ${t.y + 7}`);
+          shine.setAttribute('stroke', '#ffffff');
+          shine.setAttribute('stroke-width', '3.5');
+          shine.setAttribute('stroke-linecap', 'round');
+          shine.setAttribute('opacity', '0.65');
+          fg.appendChild(shine);
+
+          frostingLayer.appendChild(fg);
+        }
+
+        if (cream) {
+          const pg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          const puffCount = Math.floor(t.w / 18);
+          const puffStep = t.w / puffCount;
+          for (let p = 0; p < puffCount; p++) {
+            const cx = t.x + puffStep * (p + 0.5);
+            const cy = t.y + t.h - 2;
+            const puff = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            puff.setAttribute('cx', cx);
+            puff.setAttribute('cy', cy);
+            puff.setAttribute('r', 8.5);
+            puff.setAttribute('fill', cream.color);
+            puff.setAttribute('stroke', cream.stroke);
+            puff.setAttribute('stroke-width', '2');
+            pg.appendChild(puff);
+          }
+          frostingLayer.appendChild(pg);
+        }
+      });
+
+      lastAddedTierIndex = -1;
+
+      cakeState.toppings.forEach((tp) => {
+        const tg = createToppingSVG(tp.id, tp.x, tp.y);
+        tg.setAttribute('data-placed-topping-uid', tp.uid);
+        tg.setAttribute('class', 'draggable-item');
+        toppingsLayer.appendChild(tg);
+      });
+
+      const totalDecos = cakeState.toppings.length + cakeState.specials.length;
+      document.getElementById('topping-counter').textContent = `✨ ${totalDecos} ${totalDecos === 1 ? 'adorno' : 'adornos'}`;
+
+      const trimmedText = (cakeState.cakeText || '').trim();
+      if (trimmedText.length > 0 && tiersGeom.length > 0) {
+        const bottomTier = tiersGeom[0];
+        const style = TEXT_STYLES[cakeState.cakeTextColor] || TEXT_STYLES.pink;
+        const textY = bottomTier.y + bottomTier.h * 0.62;
+        const maxWidth = bottomTier.w - 28;
+        const baseSize = trimmedText.length > 18 ? 14 : (trimmedText.length > 12 ? 17 : 20);
+
+        const plaqueW = Math.min(maxWidth, Math.max(84, trimmedText.length * (baseSize * 0.58) + 22));
+        const plaque = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        plaque.setAttribute('x', 200 - plaqueW / 2);
+        plaque.setAttribute('y', textY - baseSize + 2);
+        plaque.setAttribute('width', plaqueW);
+        plaque.setAttribute('height', baseSize + 10);
+        plaque.setAttribute('rx', 12);
+        plaque.setAttribute('fill', 'rgba(255, 255, 255, 0.88)');
+        plaque.setAttribute('stroke', '#ffb3c6');
+        plaque.setAttribute('stroke-width', '1.8');
+        textLayer.appendChild(plaque);
+
+        const labelEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        labelEl.setAttribute('x', '200');
+        labelEl.setAttribute('y', textY + 2);
+        labelEl.setAttribute('text-anchor', 'middle');
+        labelEl.setAttribute('font-family', "'Fredoka', 'Nunito', sans-serif");
+        labelEl.setAttribute('font-weight', '700');
+        labelEl.setAttribute('font-size', baseSize);
+        labelEl.setAttribute('fill', style.fill);
+        labelEl.setAttribute('stroke', style.stroke);
+        labelEl.setAttribute('stroke-width', '3');
+        labelEl.setAttribute('paint-order', 'stroke');
+        labelEl.setAttribute('stroke-linejoin', 'round');
+        labelEl.textContent = trimmedText;
+        textLayer.appendChild(labelEl);
+      }
+
+      cakeState.specials.forEach((sp) => {
+        const el = sp.kind === 'candle'
+          ? createCandleSVG(sp.x, sp.y, sp.lit, sp.id)
+          : createTopperSVG(sp.id, sp.x, sp.y);
+        el.setAttribute('data-placed-special-uid', sp.uid);
+        el.setAttribute('class', 'draggable-item');
+        specialsLayer.appendChild(el);
+      });
+    }
+
+    function createToppingSVG(id, x, y) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${x}, ${y})`);
+
+      if (id === 'strawberry') {
+        g.innerHTML = `
+          <path d="M-9 -6 C-11 4, -4 13, 0 14 C4 13, 11 4, 9 -6 C5 -9, -5 -9, -9 -6 Z" fill="#ff1e56" stroke="#800f2f" stroke-width="2"/>
+          <path d="M-7 -7 L0 -3 L7 -7 L3 -11 L0 -8 L-3 -11 Z" fill="#38b000"/>
+          <circle cx="-3" cy="1" r="1" fill="#ffd166"/>
+          <circle cx="3" cy="2" r="1" fill="#ffd166"/>
+          <circle cx="0" cy="7" r="1" fill="#ffd166"/>
+        `;
+      } else if (id === 'cherry') {
+        g.innerHTML = `
+          <path d="M0 -4 Q4 -14 10 -15" fill="none" stroke="#38b000" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="0" cy="2" r="7.5" fill="#d90429" stroke="#590d22" stroke-width="2"/>
+          <circle cx="-2.5" cy="-0.5" r="2" fill="#ffccd5"/>
+        `;
+      } else if (id === 'blueberry') {
+        g.innerHTML = `
+          <circle cx="0" cy="0" r="7" fill="#5e60ce" stroke="#2b2d42" stroke-width="2"/>
+          <path d="M-3 -4 L0 -2 L3 -4 L2 -6 L0 -5 L-2 -6 Z" fill="#3a0ca3"/>
+          <circle cx="-2" cy="1" r="1.6" fill="#bde0fe" opacity="0.8"/>
+        `;
+      } else if (id === 'oreo') {
+        g.innerHTML = `
+          <circle cx="0" cy="0" r="9.5" fill="#2b1b17" stroke="#1a0f0c" stroke-width="2"/>
+          <circle cx="0" cy="0" r="6" fill="none" stroke="#5c3a32" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <path d="M-7 0 H7" stroke="#ffffff" stroke-width="2.5"/>
+        `;
+      } else if (id === 'macaron') {
+        g.innerHTML = `
+          <rect x="-11" y="-6" width="22" height="5" rx="3" fill="#ff8fab" stroke="#800f2f" stroke-width="1.5"/>
+          <rect x="-10" y="-1" width="20" height="3" rx="1.5" fill="#ffffff"/>
+          <rect x="-11" y="2" width="22" height="5" rx="3" fill="#ff8fab" stroke="#800f2f" stroke-width="1.5"/>
+        `;
+      } else if (id === 'heart_cookie') {
+        g.innerHTML = `
+          <path d="M0 9 C0 9, -12 0, -7 -7 C-3 -11, 0 -6, 0 -6 C0 -6, 3 -11, 7 -7 C12 0, 0 9, 0 9 Z" fill="#ff758f" stroke="#ffffff" stroke-width="2"/>
+        `;
+      } else if (id === 'star_sugar') {
+        g.innerHTML = `
+          <polygon points="0,-10 3,-3 10,-3 4,2 6,9 0,5 -6,9 -4,2 -10,-3 -3,-3" fill="#ffbe0b" stroke="#fb8500" stroke-width="1.5"/>
+        `;
+      } else if (id === 'mini_bow') {
+        g.innerHTML = `
+          <path d="M-2 0 C-9 -7, -14 -4, -12 2 C-14 8, -9 10, -2 2 Z" fill="#ff1e56" stroke="#800f2f" stroke-width="1.5"/>
+          <path d="M2 0 C9 -7, 14 -4, 12 2 C14 8, 9 10, 2 2 Z" fill="#ff1e56" stroke="#800f2f" stroke-width="1.5"/>
+          <circle cx="0" cy="1" r="3" fill="#ff758f" stroke="#800f2f" stroke-width="1.5"/>
+        `;
+      }
+      return g;
+    }
+
+    function createCandleSVG(x, y, lit, candleTypeId = 'pink') {
+      const cMeta = CANDLE_TYPES.find(c => c.id === candleTypeId) || CANDLE_TYPES[0];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${x}, ${y})`);
+
+      let flameHTML = '';
+      if (lit) {
+        flameHTML = `
+          <g class="candle-flame">
+            <path d="M0 -44 C-6 -35, -5 -28, 0 -28 C5 -28, 6 -35, 0 -44 Z" fill="#ffbe0b"/>
+            <path d="M0 -40 C-3 -35, -2.5 -30, 0 -30 C2.5 -30, 3 -35, 0 -40 Z" fill="#ffffff"/>
+          </g>
+        `;
+      } else {
+        flameHTML = `
+          <path d="M0 -30 Q-3 -36 1 -41" fill="none" stroke="#adb5bd" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        `;
+      }
+
+      if (candleTypeId === 'num1') {
+        g.innerHTML = `
+          <path d="M-5 -20 L0 -26 L4 -26 L4 0 L-4 0 L-4 -17 L-7 -15 Z" fill="#ff1e56" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          ${flameHTML}
+        `;
+      } else {
+        g.innerHTML = `
+          <rect x="-4.5" y="-25" width="9" height="25" rx="3" fill="${cMeta.stripe}" stroke="${cMeta.color}" stroke-width="2"/>
+          <path d="M-4.5 -19 L4.5 -15 M-4.5 -11 L4.5 -7" stroke="${cMeta.color}" stroke-width="2.5"/>
+          <line x1="0" y1="-25" x2="0" y2="-28" stroke="#592e3b" stroke-width="1.5"/>
+          ${flameHTML}
+        `;
+      }
+      return g;
+    }
+
+    function createTopperSVG(id, x, y) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${x}, ${y})`);
+
+      const kittyHeadBase = `
+        <path d="M-58 -28 L-66 -64 L-30 -46 Z" fill="#ffffff" stroke="#592e3b" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M58 -28 L66 -64 L30 -46 Z" fill="#ffffff" stroke="#592e3b" stroke-width="5" stroke-linejoin="round"/>
+        <ellipse cx="0" cy="0" rx="68" ry="52" fill="#ffffff" stroke="#592e3b" stroke-width="5"/>
+        <path d="M-64 -8 L-88 -13 M-66 4 L-92 5 M-62 16 L-86 22" stroke="#592e3b" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M64 -8 L88 -13 M66 4 L92 5 M62 16 L86 22" stroke="#592e3b" stroke-width="4.5" stroke-linecap="round"/>
+        <ellipse cx="-32" cy="1" rx="6" ry="8.5" fill="#3d1e26"/>
+        <ellipse cx="32" cy="1" rx="6" ry="8.5" fill="#3d1e26"/>
+        <ellipse cx="0" cy="11" rx="7.5" ry="5.5" fill="#ffbe0b" stroke="#592e3b" stroke-width="3.5"/>
+        <g transform="translate(38, -44) rotate(18)">
+          <path d="M-6 0 C-22 -18, -36 -10, -32 4 C-36 18, -22 24, -6 6 Z" fill="#ff1e56" stroke="#592e3b" stroke-width="4.5"/>
+          <path d="M6 0 C22 -18, 36 -10, 32 4 C36 18, 22 24, 6 6 Z" fill="#ff1e56" stroke="#592e3b" stroke-width="4.5"/>
+          <ellipse cx="0" cy="3" rx="8" ry="9" fill="#ff4d6d" stroke="#592e3b" stroke-width="4.5"/>
+        </g>
+      `;
+
+      if (id === 'kitty_classic') {
+        g.innerHTML = `
+          <rect x="-2.5" y="-15" width="5" height="18" fill="#ffffff" stroke="#e5989b" stroke-width="1.5"/>
+          <g transform="translate(0, -45) scale(0.52)">${kittyHeadBase}</g>
+        `;
+      } else if (id === 'kitty_chef') {
+        g.innerHTML = `
+          <rect x="-2.5" y="-15" width="5" height="18" fill="#ffffff" stroke="#e5989b" stroke-width="1.5"/>
+          <g transform="translate(0, -45) scale(0.52)">
+            <path d="M-42 -50 C-58 -52, -62 -76, -42 -82 C-36 -98, -8 -102, 0 -90 C8 -102, 36 -98, 42 -82 C62 -76, 58 -52, 42 -50 Z" fill="#ffffff" stroke="#592e3b" stroke-width="5"/>
+            ${kittyHeadBase}
+          </g>
+        `;
+      } else if (id === 'kitty_princess') {
+        g.innerHTML = `
+          <rect x="-2.5" y="-15" width="5" height="18" fill="#ffffff" stroke="#e5989b" stroke-width="1.5"/>
+          <g transform="translate(0, -45) scale(0.52)">
+            <polygon points="-24,-52 -16,-78 0,-60 16,-78 24,-52" fill="#ffbe0b" stroke="#592e3b" stroke-width="4.5" stroke-linejoin="round"/>
+            ${kittyHeadBase}
+          </g>
+        `;
+      } else if (id === 'kitty_bear') {
+        g.innerHTML = `
+          <g transform="translate(0, -28)">
+            <circle cx="-18" cy="-16" r="9" fill="#d4a373" stroke="#5e341f" stroke-width="3"/>
+            <circle cx="18" cy="-16" r="9" fill="#d4a373" stroke="#5e341f" stroke-width="3"/>
+            <ellipse cx="0" cy="0" rx="24" ry="20" fill="#e6ccb2" stroke="#5e341f" stroke-width="3"/>
+            <ellipse cx="0" cy="5" rx="9" ry="7" fill="#fff8eb"/>
+            <circle cx="-9" cy="-3" r="2.5" fill="#3d1e26"/>
+            <circle cx="9" cy="-3" r="2.5" fill="#3d1e26"/>
+            <ellipse cx="0" cy="3" rx="3.5" ry="2.5" fill="#5e341f"/>
+            <path d="M-6 21 L6 21 L0 26 Z" fill="#ff1e56"/>
+          </g>
+        `;
+      } else if (id === 'rainbow_arch') {
+        g.innerHTML = `
+          <g transform="translate(0, -8)">
+            <path d="M-42 0 A 42 38 0 0 1 42 0" fill="none" stroke="#ff477e" stroke-width="6" stroke-linecap="round"/>
+            <path d="M-35 0 A 35 31 0 0 1 35 0" fill="none" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>
+            <path d="M-28 0 A 28 24 0 0 1 28 0" fill="none" stroke="#4cc9f0" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="-42" cy="2" r="9" fill="#ffffff" stroke="#ffb3c6" stroke-width="2"/>
+            <circle cx="42" cy="2" r="9" fill="#ffffff" stroke="#ffb3c6" stroke-width="2"/>
+          </g>
+        `;
+      } else if (id === 'sign_bday') {
+        g.innerHTML = `
+          <rect x="-28" y="-18" width="3" height="20" fill="#ffd166"/>
+          <rect x="25" y="-18" width="3" height="20" fill="#ffd166"/>
+          <rect x="-46" y="-46" width="92" height="30" rx="12" fill="#ffffff" stroke="#ff477e" stroke-width="3.5"/>
+          <text x="0" y="-26" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#ff1e56">Hello Kitty ♥</text>
+        `;
+      }
+      return g;
+    }
+
+    /*************************************************************************
+     * 8. PEDIDO ESPECIAL + CARTA DE AGRADECIMIENTO AUTOMÁTICA
+     *************************************************************************/
+    function setGameMode(mode) {
+      gameMode = mode;
+      playPopSound(50);
+
+      const freeBtn = document.getElementById('btn-mode-free');
+      const orderBtn = document.getElementById('btn-mode-order');
+      const orderCard = document.getElementById('order-card');
+
+      if (mode === 'free') {
+        freeBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all bg-pink-500 text-white shadow-xs';
+        orderBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all text-pink-700 hover:bg-pink-200/60 flex items-center gap-1';
+        orderCard.classList.add('hidden');
+        kittyReact("¡Modo Libre activado! Crea el pastel que tú quieras 🌈🎂", true);
+      } else {
+        orderBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all bg-amber-400 text-amber-950 shadow-xs flex items-center gap-1';
+        freeBtn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all text-pink-700 hover:bg-pink-200/60';
+        orderCard.classList.remove('hidden');
+        generateNewOrder();
+      }
+    }
+
+    function generateNewOrder() {
+      const randomTiers = [1, 2, 3][Math.floor(Math.random() * 3)];
+      const randomFlavor = FLAVORS[Math.floor(Math.random() * FLAVORS.length)];
+      const randomFrosting = FROSTINGS[Math.floor(Math.random() * FROSTINGS.length)];
+      const randomTopping = TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)];
+      const randomTopper = TOPPERS[Math.floor(Math.random() * TOPPERS.length)];
+
+      currentOrder = {
+        tiers: randomTiers,
+        flavor: randomFlavor,
+        frosting: randomFrosting,
+        topping: randomTopping,
+        topper: randomTopper
+      };
+      orderLetterShown = false;
+      document.getElementById('btn-reopen-letter').classList.add('hidden');
+
+      // Limpiar el pastel para empezar el nuevo pedido especial desde cero
+      cakeState.tiers = [{ flavor: 'vanilla', frosting: 'none', cream: 'none' }];
+      cakeState.toppings = [];
+      cakeState.specials = [];
+      historyStack = [];
+      saveHistory();
+      renderOptionButtons();
+      syncUIWithState();
+      renderCake();
+      focusOrderIngredient(1, randomFlavor.id);
+      updateOrderChecklistUI();
+
+      kittyReact("¡Tengo un pedido especial! Toca cada ingrediente pedido para encontrarlo rápido 💌🎀", true);
+    }
+
+    function getOrderChecklistStatus() {
+      if (!currentOrder) return [];
+      return [
+        {
+          label: `${currentOrder.tiers} ${currentOrder.tiers === 1 ? 'Piso' : 'Pisos'}`,
+          emoji: '🎂',
+          step: 1,
+          itemId: currentOrder.flavor.id,
+          done: cakeState.tiers.length === currentOrder.tiers
+        },
+        {
+          label: currentOrder.flavor.name,
+          emoji: currentOrder.flavor.emoji,
+          step: 1,
+          itemId: currentOrder.flavor.id,
+          done: cakeState.tiers.some(t => t.flavor === currentOrder.flavor.id)
+        },
+        {
+          label: `Glaseado ${currentOrder.frosting.name}`,
+          emoji: currentOrder.frosting.emoji,
+          step: 2,
+          itemId: currentOrder.frosting.id,
+          done: cakeState.tiers.some(t => t.frosting === currentOrder.frosting.id)
+        },
+        {
+          label: currentOrder.topping.name,
+          emoji: currentOrder.topping.emoji,
+          step: 4,
+          itemId: currentOrder.topping.id,
+          done: cakeState.toppings.some(t => t.id === currentOrder.topping.id)
+        },
+        {
+          label: currentOrder.topper.name,
+          emoji: currentOrder.topper.emoji,
+          step: 5,
+          itemId: currentOrder.topper.id,
+          done: cakeState.specials.some(s => s.kind === 'topper' && s.id === currentOrder.topper.id)
+        }
+      ];
+    }
+
+    function updateOrderChecklistUI() {
+      if (gameMode !== 'order' || !currentOrder) return 0;
+      const items = getOrderChecklistStatus();
+      const completedCount = items.filter(i => i.done).length;
+
+      document.getElementById('order-progress-badge').textContent = `${completedCount}/5 listo`;
+
+      const reqList = document.getElementById('order-requirements');
+      reqList.innerHTML = items.map(item => `
+        <li onclick="focusOrderIngredient(${item.step}, '${item.itemId}')" class="cursor-pointer active:scale-95 shrink-0 flex items-center gap-1 px-2 py-1 rounded-xl border transition-all ${
+          item.done
+            ? 'bg-emerald-100 border-emerald-400 text-emerald-900'
+            : 'bg-white border-amber-300 text-amber-950 shadow-2xs'
+        }">
+          <span>${item.done ? '✅' : item.emoji}</span>
+          <span class="${item.done ? 'line-through opacity-80' : ''}">${item.label}</span>
+        </li>
+      `).join('');
+
+      return completedCount;
+    }
+
+    // Verifica en tiempo real si se completó el Pedido Especial para abrir la Carta automáticamente
+    function checkSpecialOrderCompletion() {
+      if (gameMode !== 'order' || !currentOrder) return;
+      const completedCount = updateOrderChecklistUI();
+
+      if (completedCount === 5 && !orderLetterShown) {
+        orderLetterShown = true;
+        document.getElementById('btn-reopen-letter').classList.remove('hidden');
+        // Iniciar el audio inmediatamente dentro de la interacción del jugador
+        isLetterModalOpen = true;
+        startLetterAudio();
+        setTimeout(() => {
+          openThankYouLetter();
+        }, 380);
+      }
+    }
+
+    function openThankYouLetter() {
+      isLetterModalOpen = true;
+      triggerHaptic([30, 50, 30, 60]);
+      launchMoonlightConfetti();
+      kittyReact("¡Completaste mi pedido especial! Escucha tu canción y lee tu carta bajo la luna 🌙💌", true);
+
+      // Elegir mensaje nocturno de agradecimiento
+      const msg = THANK_YOU_MESSAGES[Math.floor(Math.random() * THANK_YOU_MESSAGES.length)];
+      document.getElementById('letter-body-text').textContent = `"${msg}"`;
+
+      if (currentOrder) {
+        document.getElementById('letter-order-summary').textContent =
+          `Pastel de ${currentOrder.tiers} ${currentOrder.tiers === 1 ? 'piso' : 'pisos'} sabor ${currentOrder.flavor.name}, glaseado de ${currentOrder.frosting.name}, ${currentOrder.topping.name} y ${currentOrder.topper.name}.`;
+      }
+
+      // Clonar vista previa del pastel dentro de la carta
+      const originalSvg = document.getElementById('cake-svg');
+      const clonedSvg = originalSvg.cloneNode(true);
+      clonedSvg.removeAttribute('id');
+      clonedSvg.setAttribute('class', 'w-full h-full');
+      const letterPreview = document.getElementById('letter-cake-preview');
+      letterPreview.innerHTML = '';
+      letterPreview.appendChild(clonedSvg);
+
+      document.getElementById('thank-you-letter-modal').classList.remove('hidden');
+      const audioEl = document.getElementById('special-letter-audio');
+      if (audioEl && audioEl.paused) {
+        startLetterAudio();
+      }
+    }
+
+    function openThankYouLetter() {
+      isLetterModalOpen = true;
+      triggerHaptic([30, 50, 30, 60]);
+      launchMoonlightConfetti();
+      kittyReact("¡Completaste mi pedido especial! Escucha tu canción y lee tu carta bajo la luna 🌙💌", true);
+
+      // Elegir mensaje nocturno de agradecimiento
+      const msg = THANK_YOU_MESSAGES[Math.floor(Math.random() * THANK_YOU_MESSAGES.length)];
+      document.getElementById('letter-body-text').textContent = `"${msg}"`;
+
+      if (currentOrder) {
+        document.getElementById('letter-order-summary').textContent =
+          `Pastel de ${currentOrder.tiers} ${currentOrder.tiers === 1 ? 'piso' : 'pisos'} sabor ${currentOrder.flavor.name}, glaseado de ${currentOrder.frosting.name}, ${currentOrder.topping.name} y ${currentOrder.topper.name}.`;
+      }
+
+      // Clonar vista previa del pastel dentro de la carta
+      const originalSvg = document.getElementById('cake-svg');
+      const clonedSvg = originalSvg.cloneNode(true);
+      clonedSvg.removeAttribute('id');
+      clonedSvg.setAttribute('class', 'w-full h-full');
+      const letterPreview = document.getElementById('letter-cake-preview');
+      letterPreview.innerHTML = '';
+      letterPreview.appendChild(clonedSvg);
+
+      document.getElementById('thank-you-letter-modal').classList.remove('hidden');
+      startLetterAudio();
+    }
+
+    function closeThankYouLetter() {
+      isLetterModalOpen = false;
+      stopLetterAudio();
+      document.getElementById('thank-you-letter-modal').classList.add('hidden');
+    }
+
+    function openPhotoCardFromLetter() {
+      isLetterModalOpen = false;
+      stopLetterAudio();
+      document.getElementById('thank-you-letter-modal').classList.add('hidden');
+      finishCake();
+    }
+
+    function acceptNewOrderFromLetter() {
+      isLetterModalOpen = false;
+      stopLetterAudio();
+      document.getElementById('thank-you-letter-modal').classList.add('hidden');
+      generateNewOrder();
+    }
+
+    function launchMoonlightConfetti() {
+      const container = document.getElementById('confetti-container');
+      container.innerHTML = '';
+      const emojis = ['🌙', '✨', '💫', '💌', '💜', '⭐', '🎀'];
+
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece text-xl sm:text-2xl';
+        piece.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.animationDuration = (2.6 + Math.random() * 2.4) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        container.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        container.innerHTML = '';
+      }, 5400);
+    }
+
+    function evaluateOrder() {
+      if (!currentOrder) return { stars: '⭐⭐⭐⭐⭐', text: '¡Excelente trabajo!' };
+      const score = getOrderChecklistStatus().filter(i => i.done).length;
+      if (score === 5) {
+        return { stars: '⭐⭐⭐⭐⭐', text: '¡PERFECTO! ¡Cumpliste el Pedido Especial al 100%!' };
+      } else if (score >= 3) {
+        return { stars: '⭐⭐⭐⭐', text: `¡Muy lindo! Cumpliste ${score} de 5 detalles del pedido.` };
+      } else {
+        return { stars: '⭐⭐⭐', text: `¡Qué creativo! Cumpliste ${score} de 5 detalles del pedido.` };
+      }
+    }
+
+    /*************************************************************************
+     * 9. CELEBRACIÓN, DEDICATORIA Y DESCARGA PNG
+     *************************************************************************/
+    function finishCake() {
+      playCelebrationMelody();
+      launchConfetti();
+      kittyReact("¡WOOOW! ¡Es el pastel más precioso que he visto! 🎉💖", true);
+
+      const dedInput = document.getElementById('dedication-input');
+      if (dedInput) dedInput.value = cakeState.cakeText;
+      refreshFinalModalPreview();
+
+      const orderResultBox = document.getElementById('order-result-box');
+      if (gameMode === 'order' && currentOrder) {
+        const res = evaluateOrder();
+        document.getElementById('order-stars').textContent = res.stars;
+        document.getElementById('order-feedback').textContent = res.text;
+        orderResultBox.classList.remove('hidden');
+      } else {
+        orderResultBox.classList.add('hidden');
+      }
+
+      document.getElementById('celebration-modal').classList.remove('hidden');
+    }
+
+    function refreshFinalModalPreview() {
+      const displayEl = document.getElementById('card-dedication-display');
+      const style = TEXT_STYLES[cakeState.cakeTextColor] || TEXT_STYLES.pink;
+      displayEl.textContent = (cakeState.cakeText || '').trim() || 'Con cariño 🎀';
+      displayEl.style.color = style.bannerText;
+
+      const originalSvg = document.getElementById('cake-svg');
+      const clonedSvg = originalSvg.cloneNode(true);
+      clonedSvg.removeAttribute('id');
+      clonedSvg.setAttribute('class', 'w-full h-full');
+      
+      const previewContainer = document.getElementById('final-cake-preview');
+      previewContainer.innerHTML = '';
+      previewContainer.appendChild(clonedSvg);
+    }
+
+    function closeCelebrationModal() {
+      document.getElementById('celebration-modal').classList.add('hidden');
+    }
+
+    function updateDedication(text) {
+      cakeState.cakeText = text;
+      renderCake();
+      refreshFinalModalPreview();
+    }
+
+    function applyQuickName(phrase) {
+      playPopSound(110);
+      const dedInput = document.getElementById('dedication-input');
+      if (dedInput) dedInput.value = phrase;
+      updateDedication(phrase);
+    }
+
+    function clearCakeName() {
+      playPopSound(-40);
+      const dedInput = document.getElementById('dedication-input');
+      if (dedInput) {
+        dedInput.value = '';
+        dedInput.focus();
+      }
+      updateDedication('');
+    }
+
+    function setCakeTextColor(colorKey) {
+      cakeState.cakeTextColor = colorKey;
+      playPopSound(85);
+      ['pink', 'choco', 'gold', 'rainbow'].forEach(key => {
+        const btn = document.getElementById(`tcolor-btn-${key}`);
+        if (btn) {
+          btn.classList.toggle('ring-2', key === colorKey);
+          btn.classList.toggle('ring-pink-600', key === colorKey);
+          btn.classList.toggle('scale-105', key === colorKey);
+        }
+      });
+      renderCake();
+      refreshFinalModalPreview();
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confetti-container');
+      container.innerHTML = '';
+      const emojis = ['💖', '🎀', '🍓', '✨', '🌸', '⭐', '🎂', '💌'];
+
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece text-xl sm:text-2xl';
+        piece.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.animationDuration = (2.4 + Math.random() * 2.2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        container.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        container.innerHTML = '';
+      }, 5200);
+    }
+
+    function downloadCakePNG() {
+      playPopSound(100);
+      const canvas = document.getElementById('export-canvas');
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#fff0f5';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#ff8fab';
+      ctx.lineWidth = 16;
+      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(56, 56, canvas.width - 112, 680);
+
+      const svgEl = document.getElementById('cake-svg');
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = function () {
+        ctx.drawImage(img, 90, 75, 620, 620);
+        URL.revokeObjectURL(url);
+        const dedication = (cakeState.cakeText || '').trim() || 'Para ti con amor ❤️';
+        const style = TEXT_STYLES[cakeState.cakeTextColor] || TEXT_STYLES.pink;
+        ctx.fillStyle = style.bannerText;
+        ctx.font = 'bold 40px "Fredoka", "Nunito", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(dedication, canvas.width / 2, 795);
+
+        ctx.fillStyle = '#ff8fab';
+        ctx.font = 'bold 22px "Nunito", sans-serif';
+        ctx.fillText('KITTY BAKERY • HELLO KITTY', canvas.width / 2, 848);
+
+        const link = document.createElement('a');
+        link.download = 'mi-pastel-hello-kitty.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+      img.src = url;
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
