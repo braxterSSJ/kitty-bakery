@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kitty Bakery">
-  <link id="dynamic-manifest" rel="manifest" href="">
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
-  <link id="favicon-link" rel="icon" type="image/png" href="">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-512.svg">
+  <link rel="icon" type="image/svg+xml" href="icon-512.svg">
   <title>Pastelería Kawaii de Hello Kitty</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1083,7 +1083,7 @@
     };
 
     const THANK_YOU_MESSAGES = [
-    "Se que esta canción te gusta mucho y por eso la puse solo para tí, no debí reaccionar así ayer, solo quiero que sepas con esta pequeña carta que todo es por y unicamente para tí, t amu mucho mi Camilita.",
+      "Se que esta canción te gusta mucho y por eso la puse solo para tí, no debí reaccionar así ayer, solo quiero que sepas con esta pequeña carta que todo es por y unicamente para tí, t amu mucho mi Camilita."
     ];
 
     let cakeState = {
@@ -1185,60 +1185,10 @@
 
     function setupPWAMobileApp() {
       try {
-        const iconUrl = generateAppIconDataUrl();
-        const appleLink = document.getElementById('apple-touch-icon-link');
-        const favLink = document.getElementById('favicon-link');
-        if (appleLink) appleLink.href = iconUrl;
-        if (favLink) favLink.href = iconUrl;
-
-        const manifestObj = {
-          name: 'Kitty Bakery - Pastelería Hello Kitty',
-          short_name: 'Kitty Bakery',
-          description: 'Juego kawaii de pastelería temática de Hello Kitty',
-          start_url: window.location.href,
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#fff0f6',
-          theme_color: '#ff758f',
-          icons: [
-            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestEl = document.getElementById('dynamic-manifest');
-        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
-
         // Ocultar botón si ya se abrió como app instalada
         if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
           const installBtn = document.getElementById('btn-install-app');
           if (installBtn) installBtn.classList.add('hidden');
-        }
-
-        // Registrar Service Worker ligero para caché offline si se sirve por HTTPS/localhost
-        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-          const swCode = `
-            const CACHE_NAME = 'kitty-bakery-v1';
-            self.addEventListener('install', e => self.skipWaiting());
-            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', e => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(
-                caches.open(CACHE_NAME).then(cache =>
-                  cache.match(e.request).then(cached => {
-                    const fetched = fetch(e.request).then(res => {
-                      if (res && res.status === 200) cache.put(e.request, res.clone());
-                      return res;
-                    }).catch(() => cached);
-                    return cached || fetched;
-                  })
-                )
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
         }
       } catch (err) {}
     }
